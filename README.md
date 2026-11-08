@@ -12,9 +12,14 @@ whole interface mirrors, not just the words).
 ## Getting started
 
 ```bash
-npm install     # also rebuilds better-sqlite3 for Electron
+npm install     # downloads packages only; install scripts are off (.npmrc)
+npm run setup   # fetches Electron and its ready-made database driver
 npm run dev     # start the app in development
 ```
+
+Nothing is compiled, so no Python or Visual Studio is needed, and any Node
+from 20 up works (including versions newer than better-sqlite3's own
+downloads, which is what broke a plain `npm install` on Node 26).
 
 On first launch you get a setup wizard. If you would rather look around first,
 the wizard's first step offers **"Try it with example data"**, which fills the

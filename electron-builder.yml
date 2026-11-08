@@ -24,6 +24,11 @@ electronLanguages:
   - en-US
   - ar
 
+# The native driver is already the Electron build (scripts/setup.mjs fetches
+# it), so electron-builder is not asked to rebuild it: rebuilding falls back to
+# compiling, which needs Python and Visual Studio on the build machine.
+npmRebuild: false
+
 # Swaps in the right native binary when cross-building, and fails the build
 # rather than shipping a package that cannot open its own database.
 afterPack: build/after-pack.cjs

@@ -14,13 +14,15 @@ if errorlevel 1 goto nonode
 node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 20 ? 0 : 1)"
 if errorlevel 1 goto oldnode
 
-if exist "node_modules\electron\dist\electron.exe" if exist "node_modules\electron-builder\cli.js" goto ready
+if exist "node_modules\.setup-done" if exist "node_modules\electron-builder\cli.js" goto ready
 echo   First start: downloading the build tools.
 echo   This needs the internet and takes 5 to 15 minutes. It only happens once.
+echo   Nothing is compiled: no Python or Visual Studio is needed.
 echo.
-call npm install --no-audit --no-fund
+call npm install --no-audit --no-fund --ignore-scripts
 if errorlevel 1 goto installfailed
-if not exist "node_modules\electron\dist\electron.exe" goto installfailed
+node scripts\setup.mjs
+if errorlevel 1 goto installfailed
 
 :ready
 echo.

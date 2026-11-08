@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview",
-    "postinstall": "electron-builder install-app-deps",
+    "setup": "node scripts/setup.mjs",
     "pack:dir": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder",
     "dist:win": "npm run build && electron-builder --win",

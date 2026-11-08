@@ -29,9 +29,12 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Compiles better-sqlite3 against this Electron version, on Windows.
+      # Install scripts are off (.npmrc); setup fetches Electron and the
+      # Electron build of better-sqlite3 instead of compiling it.
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npm run setup
 
       - name: Typecheck and bundle
         run: npm run build
