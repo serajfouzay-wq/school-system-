@@ -106,6 +106,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && url.pathname === '/') {
     return send(res, 200, fs.readFileSync(path.join(HERE, 'page.html'), 'utf8'), 'text/html')
   }
+  if (req.method === 'GET' && url.pathname === '/playbook') {
+    return send(res, 200, fs.readFileSync(path.join(ROOT, 'PLAYBOOK.html'), 'utf8'), 'text/html')
+  }
   if (req.method === 'GET' && url.pathname === '/palette.mjs') {
     return send(res, 200, fs.readFileSync(path.join(ROOT, 'shared', 'palette.mjs'), 'utf8'), 'text/javascript')
   }

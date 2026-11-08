@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School System Playbook</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1f2430; --muted: #5a6475; --border: #dde1e8;
+    --accent: #0f766e; --accent-soft: #e6f4f2; --warn: #9a3412; --warn-soft: #fff4ec;
+    --danger: #b91c1c; --danger-soft: #fdeeee; --code: #eef0f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --surface: #1b1f27; --text: #e9ecf1; --muted: #a9b2c1; --border: #2e3440;
+      --accent: #5eead4; --accent-soft: #10302d; --warn: #fdba74; --warn-soft: #33210f;
+      --danger: #fca5a5; --danger-soft: #3a1717; --code: #262b35;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 44px 0 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  p, li { max-width: 72ch; }
+  .lead { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); }
+  code, kbd { background: var(--code); border-radius: 5px; padding: 1px 6px; font: 0.92em ui-monospace, Consolas, monospace; }
+  kbd { border: 1px solid var(--border); }
+  .box { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
+  .box > :first-child { margin-top: 0; } .box > :last-child { margin-bottom: 0; }
+  .tip { border-color: var(--accent); background: var(--accent-soft); }
+  .warn { border-color: var(--warn); background: var(--warn-soft); }
+  .danger { border-color: var(--danger); background: var(--danger-soft); }
+  .label { font-weight: 700; display: block; margin-bottom: 2px; }
+  ol.steps { padding-inline-start: 1.4em; } ol.steps > li { margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; background: var(--surface); font-size: 15px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: start; vertical-align: top; }
+  th { background: var(--code); }
+  .tablewrap { overflow-x: auto; }
+  nav.toc { columns: 2; column-gap: 32px; }
+  nav.toc a { display: block; padding: 2px 0; text-decoration: none; }
+  @media (max-width: 640px) { nav.toc { columns: 1; } }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  .flow span { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+  .flow b { color: var(--muted); }
+  input[type=checkbox] { width: 17px; height: 17px; vertical-align: -3px; margin-inline-end: 6px; accent-color: var(--accent); }
+  ul.check { list-style: none; padding-inline-start: 0; } ul.check li { margin: 6px 0; }
+  @media print {
+    body { background: #fff; color: #000; } h2 { break-before: page; border: 0; }
+    .box { break-inside: avoid; } nav.toc { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>School System Playbook</h1>
+<p class="lead">Everything you need to make, install, activate and look after each school's copy of the School System. Keep this file in your workshop folder. It works without internet.</p>
+
+<nav class="toc box">
+  <a href="#big-picture">1. The big picture</a>
+  <a href="#laptop">2. Setting up your laptop (once)</a>
+  <a href="#first-test">3. Your first test, before a real school</a>
+  <a href="#collect">4. Before you visit a school: what to collect</a>
+  <a href="#spreadsheets">5. Preparing their spreadsheets</a>
+  <a href="#make">6. Making the school's copy</a>
+  <a href="#install">7. At the school: install and activate</a>
+  <a href="#handover">8. Handing over to the school</a>
+  <a href="#computers">9. More than one computer</a>
+  <a href="#scenarios">10. After the sale: common requests</a>
+  <a href="#support">11. Support calls: what to do</a>
+  <a href="#records">12. Your records and backups</a>
+  <a href="#never">13. Never do these</a>
+  <a href="#workshop-problems">14. When the workshop has a problem</a>
+  <a href="#where">15. Where things are</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="big-picture">1. The big picture</h2>
+
+<p>There are <b>two programs</b>:</p>
+<div class="tablewrap"><table>
+  <tr><th></th><th>The Workshop</th><th>The School Program</th></tr>
+  <tr><td>Who uses it</td><td>You only</td><td>The school's staff</td></tr>
+  <tr><td>Where it runs</td><td>Your laptop</td><td>The school's computer(s)</td></tr>
+  <tr><td>What it does</td><td>Makes each school's installer, and activates their computers</td><td>Runs the school: students, staff, attendance, grades, fees, and the rest</td></tr>
+  <tr><td>How you start it</td><td><code>START WORKSHOP (Windows).bat</code></td><td>The desktop shortcut the installer makes</td></tr>
+</table></div>
+
+<p>The whole job, for each school:</p>
+<div class="flow">
+  <span>Collect their details</span><b>→</b>
+  <span>Make their copy in the Workshop</span><b>→</b>
+  <span>Installer onto USB</span><b>→</b>
+  <span>Install at the school</span><b>→</b>
+  <span>Activate their computer</span><b>→</b>
+  <span>Hand over</span>
+</div>
+
+<div class="box tip">
+  <span class="label">Why activation?</span>
+  Every school's copy is locked to the computers you activate. If someone copies the installer, the installed program or its data to another computer, it will not open there. Only your Workshop can activate a computer, because only your laptop has the signing key (the <code>keys</code> folder).
+</div>
+
+<!-- ============================================================ -->
+<h2 id="laptop">2. Setting up your laptop (once)</h2>
+
+<ol class="steps">
+  <li><b>Install Node.js</b> if it is not there: <a href="https://nodejs.org">nodejs.org</a>, the <b>LTS</b> version, then Next on every screen. Any version from 20 upwards works, including the newer one already on your laptop. You do <b>not</b> need Python or Visual Studio.</li>
+  <li><b>Unzip the Workshop</b> to a permanent place, for example <code>C:\SchoolWorkshop</code>. Avoid the Desktop and Downloads, and avoid folders that OneDrive syncs.</li>
+  <li><b>Double-click</b> <code>START WORKSHOP (Windows).bat</code>.
+    <ul>
+      <li>The first start downloads the build tools. It needs internet and takes 5 to 15 minutes. It only happens once.</li>
+      <li>Your browser then opens the Workshop page at <code>http://localhost:4321</code>.</li>
+      <li>Keep the black window open while you work. Closing it closes the Workshop.</li>
+    </ul>
+  </li>
+  <li><b>After your first locked build</b>, a folder called <code>keys</code> appears in the Workshop folder. <b>Back it up immediately</b> (see <a href="#records">section 12</a>).</li>
+</ol>
+
+<div class="box warn">
+  <span class="label">If the first start fails</span>
+  Check the internet and double-click the starter again. It carries on from where it stopped. If it fails twice, take a photo of the black window and send it.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="first-test">3. Your first test, before a real school</h2>
+
+<p>The School Program has been tested carefully, but never yet on a real Windows computer. Do this rehearsal once with a pretend school before you go to a real client. You need your laptop and one other Windows computer (a friend's or an old one).</p>
+
+<ul class="check">
+  <li><label><input type="checkbox"> In the Workshop, make a copy for a pretend school. Attach the four example files from <code>clients\example</code>. Package: <b>Windows</b>.</label></li>
+  <li><label><input type="checkbox"> The <code>release</code> folder opens with <code>&lt;name&gt;-Setup-1.0.0.exe</code>. Copy it to a USB stick.</label></li>
+  <li><label><input type="checkbox"> On the other computer, run the installer. The program opens on <b>"Activate this copy"</b> with a computer code.</label></li>
+  <li><label><input type="checkbox"> In the Workshop, use <b>Activate a computer</b>: pick the school, type the code, press <b>Make activation key</b>, then <b>Save as a file</b> onto the USB.</label></li>
+  <li><label><input type="checkbox"> On the other computer, press <b>Open the licence file</b> and choose that file. It moves on to sign-in.</label></li>
+  <li><label><input type="checkbox"> Sign in as the owner with the PIN you chose. The 88 example students are already there.</label></li>
+  <li><label><input type="checkbox"> Try a few screens: take attendance, record a fee payment and print the receipt, switch to Arabic and back.</label></li>
+  <li><label><input type="checkbox"> Copy the same installer to a <b>third</b> computer (or your own laptop) and install. It must ask for activation, and the key from the second computer must be refused.</label></li>
+</ul>
+
+<p>If every box is ticked, you are ready for real schools. If anything goes wrong, take a photo of the screen and note which step.</p>
+
+<!-- ============================================================ -->
+<h2 id="collect">4. Before you visit a school: what to collect</h2>
+
+<p>Ask the school for these. A WhatsApp message with this list works well.</p>
+<div class="tablewrap"><table>
+  <tr><th>What</th><th>Example</th><th>Needed?</th></tr>
+  <tr><td>Program name, in English and Arabic</td><td>Al Fajr School System / نظام مدرسة الفجر</td><td>Required (English)</td></tr>
+  <tr><td>School name, in English and Arabic</td><td>Al Fajr School / مدرسة الفجر</td><td>Recommended</td></tr>
+  <tr><td>Phone, email, address</td><td>+218 91 234 5678</td><td>Optional (printed on receipts and reports)</td></tr>
+  <tr><td>Currency and country phone code</td><td>LYD, 218</td><td>Recommended</td></tr>
+  <tr><td>Main colour</td><td>Their logo's colour, e.g. green</td><td>Required</td></tr>
+  <tr><td>Logo</td><td>A PNG or JPG, square if possible</td><td>Optional</td></tr>
+  <tr><td>Which parts they are paying for</td><td>Grades, Fees, Library…</td><td>Required</td></tr>
+  <tr><td>Their spreadsheets</td><td>Classes, subjects, students, staff</td><td>Optional, but saves them hours</td></tr>
+  <tr><td>Who signs in first (the owner), and their PIN</td><td>Mr Ahmed, PIN 4821</td><td>Recommended</td></tr>
+  <tr><td>How many office computers</td><td>2</td><td>Required (see <a href="#computers">section 9</a>)</td></tr>
+  <tr><td>Each computer's code, if you can get it early</td><td>K7QF-3M9D-XW2P-A4TE</td><td>Optional</td></tr>
+</table></div>
+
+<h3>The parts you can sell</h3>
+<p><b>Always included:</b> Students, Teachers &amp; Staff, Attendance, Classes &amp; Subjects, Settings, Help.</p>
+<p><b>Optional:</b> Grades, Online Exams (needs Grades), Fees, Timetable, Library, Transport, Announcements, Reports, WhatsApp to parents.</p>
+<p>A part that is switched off is not just hidden. The program refuses it completely. You can add a part later (see <a href="#scenarios">section 10</a>).</p>
+
+<!-- ============================================================ -->
+<h2 id="spreadsheets">5. Preparing their spreadsheets</h2>
+
+<p>The school can usually export these from Excel. Save each as <b>CSV UTF-8</b> (Excel: <i>File → Save As → "CSV UTF-8 (Comma delimited)"</i>). The plain "CSV" option can break Arabic names.</p>
+<p>Column names are matched loosely, in English or Arabic. The examples in <code>clients\example</code> are the easiest starting point: copy them and replace the rows.</p>
+
+<div class="tablewrap"><table>
+  <tr><th>File</th><th>Columns it understands</th></tr>
+  <tr><td><b>Classes</b></td><td><code>Class</code> (or Name, Grade, الصف) · <code>Name AR</code> · <code>Level</code> (1, 2, 3… for order) · <code>Sections</code> (e.g. <code>A,B</code>)</td></tr>
+  <tr><td><b>Subjects</b></td><td><code>Subject</code> (or Name, المادة) · <code>Name AR</code></td></tr>
+  <tr><td><b>Students</b></td><td><code>Full Name</code> (or Name, الاسم) · <code>Name AR</code> · <code>Class</code> · <code>Section</code> · <code>Gender</code> · <code>Date of birth</code> · <code>Guardian</code> · <code>Guardian Phone</code> · <code>Address</code> · <code>Enrollment date</code></td></tr>
+  <tr><td><b>Staff</b></td><td><code>Full Name</code> · <code>Name AR</code> · <code>Role</code> (e.g. teacher) · <code>Phone</code> · <code>Email</code> · <code>Address</code> · <code>Hire date</code></td></tr>
+</table></div>
+
+<div class="box tip">
+  <ul style="margin:0">
+    <li>Only the name column is required. Leave a cell empty if you don't know it.</li>
+    <li>The class names in the students file should match the classes file. A class that only appears in the students file is created automatically.</li>
+    <li>Dates can be <code>2014-09-01</code> or <code>01/09/2014</code> (day first).</li>
+    <li>Gender can be male/female, m/f or ذكر/أنثى.</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="make">6. Making the school's copy</h2>
+
+<ol class="steps">
+  <li>Start the Workshop (double-click the starter). The page opens in your browser.</li>
+  <li><b>The school:</b> fill in the names, phone, email, address, currency, the language it opens in, and the phone country code.</li>
+  <li><b>Look:</b> pick the colour and add the logo. The preview on the right shows how it will look. If it says the buttons will be a little darker, that is deliberate, so white text stays readable.</li>
+  <li><b>What this school gets:</b> tick only the parts they paid for.</li>
+  <li><b>Their data:</b> attach the four CSV files. Fill in <b>Who signs in first</b> and <b>Their PIN</b>. In <b>A note for their staff</b>, write your name and phone number. It appears on the activation screen and the Help screen.</li>
+  <li><b>Keep it on their computers:</b> leave <b>Lock this copy</b> ticked. If you already have their computer codes, type them in, one per line.</li>
+  <li><b>Make it:</b> Package <b>Windows</b>, then press <b>Create</b>. Watch the grey box. The first build takes longer because it downloads Windows parts. After that, a few minutes.</li>
+  <li>When it says <b>Ready</b>, the <code>release</code> folder opens. The installer is <code>&lt;Program name&gt;-Setup-1.0.0.exe</code>. Copy it to the USB stick you take to the school.</li>
+</ol>
+
+<div class="box danger">
+  <span class="label">Keep the program name the same, forever</span>
+  The program name is how the system recognises a school. If you rebuild a school later with a different program name, the Workshop treats it as a <b>new school</b>: their installed data will not be found and their activations will not work. To change something later, use <b>Start from an earlier one</b> and leave the program name exactly as it was.
+</div>
+
+<div class="box tip">
+  <span class="label">A demo for a school that hasn't bought yet</span>
+  Untick <b>Lock this copy</b>. That copy runs on any computer, so only use it for demos. Don't attach real data to a demo.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="install">7. At the school: install and activate</h2>
+
+<h3>Install</h3>
+<ol class="steps">
+  <li>Sign in to Windows with the account the office will normally use. The program and its data belong to that Windows account.</li>
+  <li>Run the installer from the USB stick. Windows may show <b>"Windows protected your PC"</b>: click <b>More info</b>, then <b>Run anyway</b>. This appears because the installer isn't code-signed, and it is safe.</li>
+  <li>Choose the install folder (the default is fine) and finish. A shortcut appears on the desktop.</li>
+</ol>
+
+<h3>Activate</h3>
+<p>The first time it opens, the program shows <b>Activate this copy</b> and a code like <code>K7QF-3M9D-XW2P-A4TE</code>. (If you typed this computer's code in the Workshop before building, it skips this and goes straight to sign-in.)</p>
+
+<div class="tablewrap"><table>
+  <tr><th>Option A: you have your laptop with you</th><th>Option B: you're not at the school</th></tr>
+  <tr><td>
+    <ol>
+      <li>In the Workshop: <b>Activate a computer</b>, pick the school, type the code, press <b>Make activation key</b>.</li>
+      <li>Press <b>Save as a file</b> and copy the file to the USB stick.</li>
+      <li>On the school's computer: <b>Open the licence file</b>, then choose it.</li>
+    </ol>
+  </td><td>
+    <ol>
+      <li>The school sends you the code by WhatsApp (they can press <b>Copy the code</b>).</li>
+      <li>In the Workshop: make the key, press <b>Copy</b>, and paste it into WhatsApp.</li>
+      <li>On the school's computer: paste it into the box and press <b>Activate</b>. Extra words in the message don't matter.</li>
+    </ol>
+  </td></tr>
+</table></div>
+
+<p>The codes are easy to read aloud. The letters I, L, O and U are never used, and typing them by mistake is corrected automatically.</p>
+<p>Each key you make is also saved in <code>clients\&lt;school&gt;\licences</code>, as your record of which computers each school has.</p>
+
+<!-- ============================================================ -->
+<h2 id="handover">8. Handing over to the school</h2>
+
+<ul class="check">
+  <li><label><input type="checkbox"> Sign in as the owner. Check their students, classes and staff are there.</label></li>
+  <li><label><input type="checkbox"> <b>Settings → People who can sign in:</b> help the owner set a <b>security question</b>. Without one, a forgotten owner PIN cannot be reset.</label></li>
+  <li><label><input type="checkbox"> Change the owner PIN to one only they know, if you chose it.</label></li>
+  <li><label><input type="checkbox"> <b>Add a person</b> for each staff member who needs to sign in, with the right role (below).</label></li>
+  <li><label><input type="checkbox"> <b>Settings → Backup &amp; safety:</b> turn on <b>Back up automatically every day</b>. Then press <b>Save a copy somewhere else</b> onto a USB stick that stays at the school.</label></li>
+  <li><label><input type="checkbox"> Show them the <b>Help</b> screen. Your phone number is there.</label></li>
+  <li><label><input type="checkbox"> Write down for your records: the date, the computer code(s), and which parts they have.</label></li>
+</ul>
+
+<h3>Roles</h3>
+<div class="tablewrap"><table>
+  <tr><th>Role</th><th>Can do</th></tr>
+  <tr><td>Owner</td><td>Everything, including managing administrators. Only an owner can create another owner.</td></tr>
+  <tr><td>Administrator</td><td>Everything except managing owners: settings, backups, users, every part of the school</td></tr>
+  <tr><td>Office clerk</td><td>Students, classes &amp; subjects, attendance, timetable, announcements, transport, lending library books. Cannot change staff records, fees or grades.</td></tr>
+  <tr><td>Teacher</td><td>Attendance, grades, online exams, lending library books, WhatsApp to parents. Can see every class, not only their own. Cannot delete students or touch fees.</td></tr>
+  <tr><td>Accountant</td><td>Fees and transport payments, WhatsApp to parents. Cannot change grades.</td></tr>
+  <tr><td>View only</td><td>Can look, cannot change anything</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="computers">9. More than one computer</h2>
+
+<div class="box warn">
+  <span class="label">Each computer keeps its own data</span>
+  The School Program is not networked. If a school installs it on two office computers, each computer has <b>its own separate copy</b> of the students, fees and so on. They do not share or sync.
+</div>
+
+<ul>
+  <li><b>Recommended:</b> one main office computer holds the school's data.</li>
+  <li>A second computer only makes sense for a separate job, such as the library desk, or as a spare that receives a backup.</li>
+  <li>Every computer needs its own activation: make a key for each code. You can also put several codes in one key by typing them separated by commas.</li>
+  <li><b>Online Exams</b> are different: students' phones connect to the main computer over the school Wi-Fi. They don't need installing or activating.</li>
+  <li>If two Windows accounts on the same computer both use the program, each account has its own data, and each is asked to activate once. The same key works for both, because it is the same computer.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="scenarios">10. After the sale: common requests</h2>
+
+<h3>"We want to add a part" (e.g. Transport)</h3>
+<ol class="steps">
+  <li>In the Workshop, <b>Start from an earlier one</b> and choose the school. Don't change the program name.</li>
+  <li>Tick the new part. Leave the spreadsheets empty (their data is already in their computer).</li>
+  <li>Create, then install the new installer over the old one at the school. Their data and activation stay. Nothing needs re-entering.</li>
+</ol>
+
+<h3>"We have a new computer" / "the old one broke"</h3>
+<ol class="steps">
+  <li>On the old computer, if it still works: <b>Settings → Backup &amp; safety → Save a copy somewhere else</b>, onto USB. If it's dead, use their most recent USB backup.</li>
+  <li>Install their installer on the new computer and activate it (it has a new code).</li>
+  <li>Sign in, go to <b>Settings → Backup &amp; safety → Restore from a backup</b>, and choose the backup file. Everything comes back.</li>
+</ol>
+
+<h3>"We reinstalled Windows"</h3>
+<p>The computer gets a new code. Install, activate the new code, and restore their latest backup, as above. Reinstalling Windows wipes the data, so they need a backup.</p>
+
+<h3>"It suddenly says Activate this copy again"</h3>
+<ul>
+  <li>Did they reinstall Windows, replace the computer, or sign in with a different Windows account? Then it's a new code, or a new account: activate again.</li>
+  <li>If it says <b>"licensed for a different computer"</b>, the program or its data folder was copied from another computer. That is the copy protection working.</li>
+</ul>
+
+<h3>A new version of the system</h3>
+<p>When there are improvements, rebuild each school with <b>Start from an earlier one</b> and install over the top. Data and activation are kept. Take a backup first anyway.</p>
+
+<h3>"We didn't pay / we stopped"</h3>
+<p>Be aware: an activation is <b>permanent</b>. There is no expiry and no way to switch a school off remotely. Agree payment before you activate.</p>
+
+<!-- ============================================================ -->
+<h2 id="support">11. Support calls: what to do</h2>
+
+<div class="tablewrap"><table>
+  <tr><th>They say</th><th>Do this</th></tr>
+  <tr><td>"I forgot my PIN"</td><td>On the sign-in screen: <b>I forgot my PIN</b>, then answer the security question. Or the owner or an administrator resets it in <b>Settings → People who can sign in</b>.</td></tr>
+  <tr><td>"The owner forgot the PIN and there's no security question"</td><td>Another owner can reset it. If there is none, there is no way in. This is why you set the security question at handover.</td></tr>
+  <tr><td>"I deleted a student by mistake"</td><td><b>Recycle Bin</b> in the menu. Anything deleted can be restored for 30 days.</td></tr>
+  <tr><td>"Everything is wrong / data is lost"</td><td><b>Settings → Backup &amp; safety → Restore from a backup</b>. The program keeps today's data aside first, so a restore can be undone.</td></tr>
+  <tr><td>"It says this part is not included"</td><td>They didn't buy that part. Add it (section 10).</td></tr>
+  <tr><td>"Nothing opens when I click the shortcut"</td><td>Wait 20 seconds and check the taskbar; it may already be open. Restart the computer and try again. If it still fails, ask for the file <code>startup.log</code> from their data folder (section 15) and send it to me.</td></tr>
+  <tr><td>"It's already open" message</td><td>Another copy is running. Look in the taskbar, or restart the computer.</td></tr>
+  <tr><td>"Students can't open the online exam"</td><td>The phones must be on the <b>same Wi-Fi</b> as the computer, and the exam server must be started on the Online Exams screen. Windows may ask to allow network access the first time: choose <b>Allow</b>.</td></tr>
+  <tr><td>"WhatsApp doesn't send"</td><td>WhatsApp (desktop or web) must be installed and signed in on that computer, and the guardian's phone number must be filled in.</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="records">12. Your records and backups</h2>
+
+<p>Your Workshop folder holds your business. Three parts matter:</p>
+<div class="tablewrap"><table>
+  <tr><th>Folder</th><th>What it holds</th><th>If lost</th></tr>
+  <tr><td><code>keys</code></td><td>Your signing key</td><td><b>Serious:</b> you can't activate any new or replaced computer for schools you already delivered. They would need a full rebuild, reinstall and restore.</td></tr>
+  <tr><td><code>brands</code></td><td>Each school's settings (name, colour, parts)</td><td>You'd have to re-enter each school to rebuild it</td></tr>
+  <tr><td><code>clients</code></td><td>Each school's logo, spreadsheets and activation keys</td><td>You lose your records of their computers</td></tr>
+</table></div>
+
+<ul class="check">
+  <li><label><input type="checkbox"> After your first locked build, copy the <b>whole Workshop folder</b> (at least <code>keys</code>, <code>brands</code> and <code>clients</code>) to a USB stick you keep at home. That stick is not the one you take to schools.</label></li>
+  <li><label><input type="checkbox"> Repeat after every new school.</label></li>
+  <li><label><input type="checkbox"> Put a password on your laptop. The <code>clients</code> folder holds children's names and parents' phone numbers.</label></li>
+</ul>
+
+<div class="box danger">
+  <span class="label">Never give anyone <code>keys\license-private.pem</code></span>
+  Whoever has it can activate copies of your system on any computer.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="never">13. Never do these</h2>
+<ul>
+  <li>Never give a school the Workshop folder, or anything from <code>keys</code>, <code>brands</code> or <code>clients</code>. They only get the installer and activation keys.</li>
+  <li>Never change a school's program name when rebuilding (section 6).</li>
+  <li>Never put a real school's data into an unlocked demo copy.</li>
+  <li>Never delete the <code>keys</code> folder. If the Workshop complains that one key file is missing, restore it from your backup. Don't let it make new ones.</li>
+  <li>Never activate before you're paid. Activations can't be taken back.</li>
+  <li>Never uninstall to "fix" things at a school without a backup on USB first.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="workshop-problems">14. When the workshop has a problem</h2>
+<div class="tablewrap"><table>
+  <tr><th>What you see</th><th>Do this</th></tr>
+  <tr><td>"Node.js is not installed"</td><td>Install the LTS version from nodejs.org, then start again</td></tr>
+  <tr><td>"The build tools could not be downloaded"</td><td>Check the internet and start again. It continues from where it stopped.</td></tr>
+  <tr><td>"The workshop is already running"</td><td>It's open in another black window. Use that one, or close it and start again.</td></tr>
+  <tr><td>The page says "It did not finish"</td><td>The reason is at the end of the grey box. Often it's a spreadsheet problem (a file with no readable rows) or the internet. Send a screenshot if unclear.</td></tr>
+  <tr><td>"is not a computer code"</td><td>A code has 16 letters and digits, in four groups of four. Check for a missing character.</td></tr>
+  <tr><td>"was built unlocked, so it needs no activation"</td><td>That school was built as a demo. Rebuild it with <b>Lock this copy</b> ticked.</td></tr>
+  <tr><td>The browser page didn't open</td><td>Open <code>http://localhost:4321</code> yourself</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="where">15. Where things are</h2>
+<div class="tablewrap"><table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>Finished installers</td><td><code>Workshop folder\release\</code></td></tr>
+  <tr><td>Each school's settings</td><td><code>Workshop folder\brands\&lt;school&gt;.json</code></td></tr>
+  <tr><td>Each school's files and activation keys</td><td><code>Workshop folder\clients\&lt;school&gt;\</code></td></tr>
+  <tr><td>Your signing key</td><td><code>Workshop folder\keys\</code></td></tr>
+  <tr><td>Example spreadsheets</td><td><code>Workshop folder\clients\example\</code></td></tr>
+  <tr><td>A school's data, on their computer</td><td><code>C:\Users\&lt;their name&gt;\AppData\Roaming\school-system-&lt;school&gt;\school_data.db</code><br>(the licence file and <code>startup.log</code> are in the same folder)</td></tr>
+  <tr><td>A school's automatic backups</td><td>The <code>backups</code> folder inside that same folder. Also listed under <b>Settings → Backup &amp; safety</b></td></tr>
+</table></div>
+<p>To open the AppData folder on a school's computer: press <kbd>Windows</kbd>+<kbd>R</kbd>, type <code>%APPDATA%</code>, then press Enter.</p>
+
+</main>
+</body>
+</html>

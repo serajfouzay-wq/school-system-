@@ -8,6 +8,11 @@ you an installer to carry to the school on a USB stick.
 
 Never give this folder to a school.
 
+The full guide is PLAYBOOK.html in this folder (double-click it, or the
+"Playbook" link at the top of the workshop page). It covers everything:
+first test, collecting a school's details, spreadsheets, installing,
+activating, adding parts later, replacing computers, support calls.
+
 
 FIRST TIME (once only)
 ----------------------
@@ -21,6 +26,8 @@ FIRST TIME (once only)
      "LTS" version, then double-click the file again.
    - The first start downloads the build tools. It needs the internet
      and takes 5-15 minutes. After that it starts in seconds.
+   - Any Node.js from version 20 up works. Python and Visual Studio are
+     NOT needed.
 
 3. Your browser opens the workshop page.
 
