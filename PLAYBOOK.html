@@ -120,6 +120,13 @@
   <li><b>After your first locked build</b>, a folder called <code>keys</code> appears in the Workshop folder. <b>Back it up immediately</b> (see <a href="#records">section 12</a>).</li>
 </ol>
 
+<div class="box warn" id="smart-app-control">
+  <span class="label">"Smart App Control blocked an app that may be unsafe"</span>
+  <p>This is a Windows 11 protection. It blocks every program that isn't signed with a paid code-signing certificate, and it has no "Run anyway" button. The Workshop's build tools and the School Program are not signed yet, so a computer with Smart App Control <b>On</b> blocks them.</p>
+  <p><b>To use the Workshop on your laptop:</b> open <b>Windows Security → App &amp; browser control → Smart App Control settings</b> and choose <b>Off</b>. Then start the Workshop again.</p>
+  <p>On many versions of Windows 11, Smart App Control can't be turned back on afterwards without resetting Windows. Your antivirus (Microsoft Defender) stays on either way.</p>
+</div>
+
 <div class="box warn">
   <span class="label">If the first start fails</span>
   Check the internet and double-click the starter again. It carries on from where it stopped. If it fails twice, take a photo of the black window and send it.
@@ -221,6 +228,7 @@
 <ol class="steps">
   <li>Sign in to Windows with the account the office will normally use. The program and its data belong to that Windows account.</li>
   <li>Run the installer from the USB stick. Windows may show <b>"Windows protected your PC"</b>: click <b>More info</b>, then <b>Run anyway</b>. This appears because the installer isn't code-signed, and it is safe.</li>
+  <li>If Windows says <b>"Smart App Control blocked an app"</b> instead, there is no Run anyway. Smart App Control has to be turned off on that computer first, with the school's agreement (see <a href="#smart-app-control">section 2</a>). Check this before you visit: <b>Windows Security → App &amp; browser control → Smart App Control settings</b>. If it says <b>Off</b>, you're fine.</li>
   <li>Choose the install folder (the default is fine) and finish. A shortcut appears on the desktop.</li>
 </ol>
 
@@ -378,6 +386,7 @@
   <tr><td>The page says "It did not finish"</td><td>The reason is at the end of the grey box. Often it's a spreadsheet problem (a file with no readable rows) or the internet. Send a screenshot if unclear.</td></tr>
   <tr><td>"is not a computer code"</td><td>A code has 16 letters and digits, in four groups of four. Check for a missing character.</td></tr>
   <tr><td>"was built unlocked, so it needs no activation"</td><td>That school was built as a demo. Rebuild it with <b>Lock this copy</b> ticked.</td></tr>
+  <tr><td>"Smart App Control blocked an app"</td><td>Turn Smart App Control off on this laptop (<a href="#smart-app-control">section 2</a>), then start the Workshop again</td></tr>
   <tr><td>The browser page didn't open</td><td>Open <code>http://localhost:4321</code> yourself</td></tr>
 </table></div>
 
