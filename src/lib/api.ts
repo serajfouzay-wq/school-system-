@@ -6,7 +6,7 @@ import type {
   TeacherAssignment, AttendanceStatus, StaffAttendanceStatus,
   Exam, ExamQuestion, ExamAttempt, AttemptDetail, ServerStatus,
   Recipient, PreparedMessage, MessagePurpose,
-  Book, Loan, LibrarySummary, Route, Rider, TransportSummary, LicenseStatus,
+  Book, Loan, LibrarySummary, Route, Rider, TransportSummary, LicenseStatus, FoundLicense,
 } from '@shared/types'
 
 declare global {
@@ -316,6 +316,10 @@ export const api = {
     activate: (text: string) => call<LicenseStatus>('license.activate', { text }),
     /** Null when the school closed the file picker without choosing. */
     activateFromFile: () => call<LicenseStatus | null>('license.activateFromFile'),
+    /** Where the file was saved, or null when the school closed the dialog. */
+    saveActivation: () => call<string | null>('license.saveActivation'),
+    findOnDrives: () => call<FoundLicense | null>('license.findOnDrives'),
+    activateFound: (file: string) => call<LicenseStatus>('license.activateFound', { file }),
   },
 
   app: {

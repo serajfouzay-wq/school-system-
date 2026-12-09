@@ -13,6 +13,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeData } from './make-data.mjs'
 import { isLocked, makeLicense } from './license-keys.mjs'
+import { parseComputerList } from '../shared/license.mjs'
 import { node, electron } from './tools.mjs'
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -82,15 +83,21 @@ if (!preseeded) console.log('  none given — the client will use the setup wiza
 let licensed = false
 if (isLocked(brand) && brand.license?.machines?.length) {
   try {
+    // Activation codes (the strong lock) and short codes can be mixed.
+    const { activations, codes, bad } = parseComputerList(brand.license.machines.join('\n'))
+    if (bad.length) throw new Error(`"${bad[0]}" is not an activation code or a computer code.`)
     const { text, payload } = makeLicense({
       brand: brand.id,
       school: brand.school?.name || brand.appName,
-      machines: brand.license.machines,
+      appName: brand.appName,
+      activations,
+      codes,
+      expires: brand.license.expires ?? null,
     })
     fs.mkdirSync(preseedDir, { recursive: true })
     fs.writeFileSync(path.join(preseedDir, 'license.key'), text + '\n')
     licensed = true
-    console.log(`  licensed in advance for ${payload.machines.join(', ')}`)
+    console.log(`  licensed in advance for ${[...(payload.devices ?? []).map((d) => d.k), ...(payload.machines ?? [])].join(', ')}`)
   } catch (e) {
     console.error(`\n  Stopped: the licence could not be made.\n  ${e.message}`)
     process.exit(1)

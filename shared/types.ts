@@ -519,13 +519,28 @@ export type LicenseProblem =
   | 'invalid'
   /** This computer would not say what it is, so no licence can match it. */
   | 'noComputerCode'
+  /** The licence had an end date, and it has passed. */
+  | 'expired'
+  /** The computer's clock was set back while an expiring licence was in use. */
+  | 'clockBack'
 
 export interface LicenseStatus {
   required: boolean
   licensed: boolean
+  /** The short code, to read out over the phone. */
   machineCode: string | null
+  /** The full activation code (SSA1…), for a file or a message. */
+  activationCode: string | null
   /** Whose copy it is, once licensed. */
   school: string | null
   issued: string | null
+  /** YYYY-MM-DD, when the licence has an end date. */
+  expires: string | null
   problem: LicenseProblem | null
+}
+
+/** A licence file found on a USB stick that would open this copy here. */
+export interface FoundLicense {
+  file: string
+  school: string | null
 }

@@ -772,7 +772,7 @@
   },
   "license": {
     "title": "Activate this copy",
-    "intro": "This copy of {{app}} works only on the computers it is licensed for. To use it on this computer, send the code below to the person who installed it. They will send you back an activation key or a licence file.",
+    "intro": "This copy of {{app}} works only on the computers it is licensed for. Save this computer's activation file to a USB stick (or copy the activation code) and give it to the person who installed the program. They will give you back a licence file.",
     "yourCode": "This computer's code",
     "copy": "Copy the code",
     "copied": "Copied",
@@ -789,7 +789,20 @@
       "otherComputer": "This copy was licensed for a different computer, so it cannot open here. Send this computer's code to the person who installed it.",
       "otherSchool": "This licence belongs to a different school's copy of the program.",
       "invalid": "That is not a valid licence. Check that the whole key was copied, then try again.",
-      "noComputerCode": "This computer did not give its identity, so it cannot be activated. Contact the person who installed the program."
-    }
+      "noComputerCode": "This computer did not give its identity, so it cannot be activated. Contact the person who installed the program.",
+      "expired": "This licence has ended. Contact the person who installed the program to renew it.",
+      "clockBack": "The computer's date is wrong, so the licence cannot be checked. Set the correct date and time in Windows, then open the program again."
+    },
+    "saveFile": "Save activation file",
+    "saveFileHint": "Saves a small file to a USB stick for the person who installed the program.",
+    "savedTo": "Saved: {{file}}",
+    "copyActivation": "Copy activation code",
+    "copiedActivation": "Activation code copied. Paste it into a message.",
+    "readOut": "Or read out this short code over the phone:",
+    "found": "A licence for this computer is on the USB stick.",
+    "foundFrom": "Licensed to {{school}}",
+    "activateFound": "Activate now",
+    "searching": "Plug in the USB stick with the licence file and it will be found here.",
+    "expires": "Valid until {{date}}"
   }
 }

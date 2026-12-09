@@ -108,6 +108,7 @@ export function HelpPage() {
         <p className="mb-5 text-sm text-ink-500">
           {license.school && <>{t('license.licensedTo', { school: license.school })} · </>}
           <span dir="ltr">{t('license.thisComputer', { code: license.machineCode ?? '—' })}</span>
+          {license.expires && <> · {t('license.expires', { date: license.expires })}</>}
         </p>
       )}
 

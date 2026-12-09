@@ -85,6 +85,9 @@ const REQUIRED: Record<string, Capability | 'public'> = {
   'license.status': 'public',
   'license.activate': 'public',
   'license.activateFromFile': 'public',
+  'license.saveActivation': 'public',
+  'license.findOnDrives': 'public',
+  'license.activateFound': 'public',
   'files.readImage': 'public',
   'demo.isSeeded': 'public',
 
@@ -262,7 +265,10 @@ const REQUIRED: Record<string, Capability | 'public'> = {
  * What an unactivated copy may still do: say what it is, and be activated.
  * Everything else — the school's name included — waits for a licence.
  */
-const BEFORE_LICENSE = new Set(['license.status', 'license.activate', 'license.activateFromFile', 'app.version'])
+const BEFORE_LICENSE = new Set([
+  'license.status', 'license.activate', 'license.activateFromFile', 'license.saveActivation',
+  'license.findOnDrives', 'license.activateFound', 'app.version',
+])
 
 /** True only on a brand-new machine, where nobody has been created yet. */
 function setupOpen(): boolean {
@@ -597,6 +603,24 @@ const handlers: Record<string, Handler> = {
     const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
     if (res.canceled || !res.filePaths[0]) return null
     return license.activateFromFile(res.filePaths[0])
+  },
+  'license.saveActivation': async () => {
+    const win = BrowserWindow.getFocusedWindow()
+    const opts: Electron.SaveDialogOptions = {
+      title: 'Save the activation file',
+      defaultPath: license.activationFileName(),
+      filters: [{ name: 'Activation file', extensions: ['schoolactivation'] }],
+    }
+    const res = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts)
+    if (res.canceled || !res.filePath) return null
+    return license.saveActivation(res.filePath)
+  },
+  'license.findOnDrives': () => license.findLicenceOnDrives(),
+  'license.activateFound': ({ file }) => {
+    // Only a licence file is read, and it is checked in full before anything
+    // is saved, so a path from the screen can do no more than a file picker.
+    if (typeof file !== 'string' || !file.toLowerCase().endsWith('.schoollicense')) throw new Error('That is not a licence file.')
+    return license.activateFromFile(file)
   },
   'app.version': () => app.getVersion(),
   'app.dataFolder': () => app.getPath('userData'),
