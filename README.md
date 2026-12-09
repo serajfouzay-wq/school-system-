@@ -129,8 +129,12 @@ scripts/
   csv.mjs                  Reads the office's spreadsheets, forgivingly
   make-data.mjs            Turns those into the database the build ships
   build-school.mjs         The whole thing: `npm run school`
-  builder/                 The page behind `npm run builder`
-  license-keys.mjs         The workshop's signing key; makes licences
+  builder/                 The School Factory: server.mjs and page.html
+  factory/                 Its schools, builds (here or on GitHub), token storage
+  license-keys.mjs         The factory's signing key; signs licences, data and updates
+  make-pack.mjs            A school's data file (.schooldata)
+  make-update.mjs          A signed update file (.schoolupdate)
+  ci-prepare.mjs           Prepares a committed school on GitHub's build machine
 keys/                      That key. Never committed, never shipped: back it up
 electron/license.ts        Checks the licence before anything else is allowed
 electron/seed-cli.ts       Builds a school's database headlessly, at build time
@@ -232,19 +236,45 @@ npm run school -- brands/alnoor.json           # bundle only, no installer
 A brand file can be as short as a name and a colour. `brands/example.json` is
 there to copy; `brands/default.json` is the plain unbranded build.
 
-### Or without touching a file at all
+### Or without touching a file at all: the School Factory
 
 ```bash
-npm run builder
+npm run builder          # or double-click START SCHOOL FACTORY (Windows).bat
 ```
 
-opens a page in the browser: name, colour, logo, which parts the school gets,
-and their spreadsheets. Press **Create** and it writes the brand file, runs the
-whole build, and shows the output as it happens. It can also load a school you
-made before, to change something and build again.
+opens the School Factory in the browser. It needs nothing but Node: it starts
+with no `node_modules` at all. Its pages:
 
-Everything below is what that page is driving, and what to edit by hand if you
-would rather.
+- **Start**: the setup in order (signing key, its password, a backup, how to
+  build, the first school, its build, its first activation), next step
+  highlighted.
+- **Schools**: each school's Details, Look, Parts, Data, Computers and Builds.
+  Every build gets the next version (1.0.1, 1.0.2…); the installer and a signed
+  update file land in `Downloads/School Factory/<School>/<version>/`.
+- **Licences**: open a computer's activation file (or paste its code); the
+  school is read from the code itself; the licence is saved as a
+  `.schoollicense` file and kept in `clients/<id>/licences/`. The key's
+  password and backup live here too.
+- **Settings**: a GitHub repository and token, or the build tools for building
+  on this computer.
+
+**Building on GitHub** (`scripts/factory/github.mjs`, after the POS factory):
+the factory commits `clients/<id>/` in one commit — the brand file *without its
+data section*, the logo, the factory's public key, and a licence for computers
+entered in advance — starts `.github/workflows/build-school.yml` on a Windows
+runner, follows the run, downloads the installer, and makes the update file
+and the school data file beside it. No spreadsheets, PIN or private key go to
+GitHub; a build server uses the committed public key and refuses to make a key
+pair of its own (`scripts/ci-prepare.mjs`). The workflow must be on the
+repository's default branch. The token (fine-grained, Contents + Actions read
+and write) is kept in `~/.school-factory/settings.json`, encrypted with the
+Windows account through DPAPI.
+
+**Building on this computer** needs `npm install && npm run setup` (the
+factory's Settings page runs both), then works as before.
+
+Everything below is what the factory is driving, and what to edit by hand if
+you would rather.
 
 ### What the school gets
 
@@ -342,43 +372,60 @@ Every client build is **locked**: it opens only on computers it holds a licence
 for. Copying it to another computer — the installer, the installed program, or
 the data folder — does not give anyone a working system to resell.
 
-**How it works.** The first client build makes a signing key in `keys/` on the
-workshop machine. Each build carries the public half; the private half never
-leaves `keys/`. On start the program works out a code for the computer it is on
-(from the identity Windows gives an installation, hashed) and looks for a
-licence, signed with that key, naming both this school's build and this code.
-Without one it shows its code and an activation screen, and the main process
-refuses every other action — the school's data stays closed, not merely hidden.
-A licence cannot be edited to add a computer (the signature breaks), moved to
+**How it works.** The factory makes a signing key (Ed25519) in `keys/`, with
+an optional password (the private half is then stored encrypted, and unlocked
+once per session). Each build carries the public half. On start the program
+reads four things about the computer — the Windows installation id, the
+processor, the motherboard serial and the C: volume serial — hashes each with
+the school's id, and looks for a licence, signed with that key, naming this
+school's build and a matching device. The Windows id must match; a different
+motherboard, or any two readings that differ, is another computer; a reading
+missing on either side counts for nothing (`matchDevice` in
+`shared/license.mjs`). Without a licence it shows the activation screen, and
+the main process refuses every other action — the school's data stays closed,
+not merely hidden. A licence cannot be edited (the signature breaks), moved to
 another school's build (it names the build), or made without `keys/`.
 
 **Activating a computer.**
 
-1. Install as usual. The first screen shows the computer's code, e.g.
-   `K7QF-3M9D-XW2P-A4TE`, and your note (put your phone number in it).
-2. On the workshop page, **Activate a computer**: pick the school, type the
-   code, **Make activation key**.
-3. Give the key back: **Save as a file** onto the USB stick and press **Open
-   the licence file** on their screen, or **Copy** it into WhatsApp and they
-   paste it. Words around it in the message do not matter.
+1. Install as usual. The first screen offers **Save activation file**
+   (`.schoolactivation`, for a USB stick) and **Copy activation code**
+   (`SSA1…`, for a message), plus a short code to read out over the phone.
+2. In the factory, **Licences**: open the activation file or paste the code.
+   The school is read from the code; a code from another school's copy, or one
+   cut short in a message (it carries a CRC), is refused before anything is
+   signed.
+3. Give the licence back: the `.schoollicense` file on the stick (the screen
+   finds it on any USB drive and activates with one press), or the text in a
+   message.
 
-If you already know a computer's code when you build, put it in **Their
-computer codes** and that computer opens the program straight away with no
-activation step. Every licence you make is also saved under
-`clients/<school>/licences/`, as a record of which computers each school has.
+A short code still works, as a weaker lock on the Windows id alone; version 1
+licences issued before keep working. A licence can carry an end date; an
+expiring licence remembers the latest time it has seen and stops if the clock
+goes back more than two days. Activation codes pasted on a school's Computers
+tab before building are licensed inside the installer.
 
-A licence is kept beside the school's data, so reinstalling or updating the
-program keeps it. Reinstalling Windows or replacing the computer gives a new
-code; activate it the same way.
+A licence is kept beside the school's data, so reinstalling or updating keeps
+it. Reinstalling Windows or replacing the motherboard needs a new activation.
 
-**Back up `keys/`.** Lose it and schools you have already set up keep working,
-but you cannot activate a new or replaced computer for them without building
-and installing their copy again. Whoever has `license-private.pem` can
-activate copies of your system, so keep it to yourself.
+**School data files** (`.schooldata`, `shared/datapack.mjs`): the plan built
+from the spreadsheets, gzipped and signed. The first setup step finds it on a
+USB stick and loads it in one transaction, only into a new installation, after
+checking the signature and the school.
+
+**Update files** (`.schoolupdate`, `shared/update.mjs`): a signed header (the
+school, version, system, size, SHA-256, release notes) followed by the
+installer. Settings → About → Updates checks all of it, refuses an older
+version or another school's, backs up, runs the NSIS setup silently with
+`--force-run`, and closes so it can be replaced.
+
+**Back up `keys/`** and keep its password. Lose either and schools you have
+already set up keep working, but you cannot activate a new or replaced
+computer, or send an update, without reinstalling their copy.
 
 A demo to show a prospective school can be built unlocked: untick **Lock this
-copy** on the page, or put `"license": false` in the brand file. The plain
-default build is never locked.
+copy**, or put `"license": false` in the brand file. The plain default build is
+never locked.
 
 **The executable is hardened too.** Packaging switches off Electron's ways
 around the check: running the program as plain Node, attaching a debugger,

@@ -1,0 +1,53 @@
+SCHOOL FACTORY - READ ME FIRST
+==============================
+
+This is YOUR tool. It stays on your computer. You use it to make each
+school's own copy of the School System (their name, colour, logo, the
+parts they bought, their students and staff), to activate their
+computers, and to send them updates.
+
+Never give this folder to a school.
+
+The full guide is PLAYBOOK.html in this folder (double-click it, or the
+"Playbook" link in the factory). It covers everything: setting up,
+connecting GitHub, a first test, collecting a school's details,
+spreadsheets, installing, activating, updates, support calls.
+
+
+START
+-----
+1. Unzip this folder somewhere permanent, for example:
+       C:\SchoolFactory
+   (Not the Desktop and not Downloads: you will keep using it.)
+
+2. Double-click:  START SCHOOL FACTORY (Windows).bat
+
+   - If Node.js is missing, it opens the download page. Install the
+     "LTS" version, then double-click the file again. Any Node.js from
+     version 20 up works. Python and Visual Studio are NOT needed.
+   - Nothing else is downloaded. Your browser opens the factory.
+
+3. Follow the Start page. It lists every setup step in order and
+   highlights the next one:
+     - make your signing key, give it a password, back it up
+     - choose how to build: on GitHub (nothing to install, recommended)
+       or on this computer (installs the build tools once)
+     - add your first school, build it, activate its computer
+
+
+WHAT YOU CARRY TO A SCHOOL (all in Downloads\School Factory\<School>\)
+-------------------------------------------------------------------------
+  <School>-Setup-1.0.x.exe        the installer
+  ... school data.schooldata      their students, staff and classes
+  licences\... .schoollicense      made after they save their activation
+                                  file (one press to activate)
+  ... update.schoolupdate         for a school that already has it
+
+
+BACK UP THE "keys" FOLDER AND REMEMBER ITS PASSWORD
+---------------------------------------------------
+Without the key you cannot activate a new or replaced computer, or send
+an update, for schools you already set up. Licences -> Save a backup,
+then copy that folder to a USB stick you keep at home.
+
+Never give keys\license-private.pem or its password to anyone.

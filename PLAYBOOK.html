@@ -57,7 +57,7 @@
 <main>
 
 <h1>School System Playbook</h1>
-<p class="lead">Everything you need to make, install, activate and look after each school's copy of the School System. Keep this file in your workshop folder. It works without internet.</p>
+<p class="lead">Everything you need to make, install, activate and look after each school's copy of the School System. Keep this file in your Factory folder. It works without internet.</p>
 
 <nav class="toc box">
   <a href="#big-picture">1. The big picture</a>
@@ -73,7 +73,7 @@
   <a href="#support">11. Support calls: what to do</a>
   <a href="#records">12. Your records and backups</a>
   <a href="#never">13. Never do these</a>
-  <a href="#workshop-problems">14. When the workshop has a problem</a>
+  <a href="#workshop-problems">14. When the Factory has a problem</a>
   <a href="#where">15. Where things are</a>
 </nav>
 
@@ -82,54 +82,69 @@
 
 <p>There are <b>two programs</b>:</p>
 <div class="tablewrap"><table>
-  <tr><th></th><th>The Workshop</th><th>The School Program</th></tr>
+  <tr><th></th><th>The School Factory</th><th>The School Program</th></tr>
   <tr><td>Who uses it</td><td>You only</td><td>The school's staff</td></tr>
-  <tr><td>Where it runs</td><td>Your laptop</td><td>The school's computer(s)</td></tr>
-  <tr><td>What it does</td><td>Makes each school's installer, and activates their computers</td><td>Runs the school: students, staff, attendance, grades, fees, and the rest</td></tr>
-  <tr><td>How you start it</td><td><code>START WORKSHOP (Windows).bat</code></td><td>The desktop shortcut the installer makes</td></tr>
+  <tr><td>Where it runs</td><td>Your laptop (in your browser)</td><td>The school's computer(s)</td></tr>
+  <tr><td>What it does</td><td>Makes each school's installer, activates their computers, makes their data and update files</td><td>Runs the school: students, staff, attendance, grades, fees, and the rest</td></tr>
+  <tr><td>How you start it</td><td><code>START SCHOOL FACTORY (Windows).bat</code></td><td>The desktop shortcut the installer makes</td></tr>
 </table></div>
 
 <p>The whole job, for each school:</p>
 <div class="flow">
   <span>Collect their details</span><b>→</b>
-  <span>Make their copy in the Workshop</span><b>→</b>
-  <span>Installer onto USB</span><b>→</b>
+  <span>Add the school in the Factory</span><b>→</b>
+  <span>Build (on GitHub or your laptop)</span><b>→</b>
+  <span>Installer + data file onto USB</span><b>→</b>
   <span>Install at the school</span><b>→</b>
   <span>Activate their computer</span><b>→</b>
   <span>Hand over</span>
 </div>
 
+<p>What the Factory gives you for a school, all in <code>Downloads\School Factory\&lt;School&gt;\</code>:</p>
+<div class="tablewrap"><table>
+  <tr><th>File</th><th>What it is for</th></tr>
+  <tr><td><code>&lt;School&gt;-Setup-1.0.3.exe</code></td><td>The installer. Run it on the school's computer.</td></tr>
+  <tr><td><code>… school data.schooldata</code></td><td>Their classes, students, staff and owner account. The program finds it on the USB stick the first time it opens and fills itself in.</td></tr>
+  <tr><td><code>… update.schoolupdate</code></td><td>The same version as a signed update, for a school that already has an older one.</td></tr>
+  <tr><td><code>licences\… .schoollicense</code></td><td>A licence for one of their computers. The program finds it on the USB stick and activates with one press.</td></tr>
+</table></div>
+
 <div class="box tip">
   <span class="label">Why activation?</span>
-  Every school's copy is locked to the computers you activate. If someone copies the installer, the installed program or its data to another computer, it will not open there. Only your Workshop can activate a computer, because only your laptop has the signing key (the <code>keys</code> folder).
+  Every school's copy is locked to the computers you activate. Each computer is recognised by four readings: its Windows installation, its processor, its motherboard and its disk. Copying the installer, the installed program, its data, or even the whole disk to another computer does not give a copy that opens. Only your Factory can activate a computer, because only your laptop has the signing key (the <code>keys</code> folder), and you can protect that with a password too.
 </div>
 
 <!-- ============================================================ -->
 <h2 id="laptop">2. Setting up your laptop (once)</h2>
 
 <ol class="steps">
-  <li><b>Install Node.js</b> if it is not there: <a href="https://nodejs.org">nodejs.org</a>, the <b>LTS</b> version, then Next on every screen. Any version from 20 upwards works, including the newer one already on your laptop. You do <b>not</b> need Python or Visual Studio.</li>
-  <li><b>Unzip the Workshop</b> to a permanent place, for example <code>C:\SchoolWorkshop</code>. Avoid the Desktop and Downloads, and avoid folders that OneDrive syncs.</li>
-  <li><b>Double-click</b> <code>START WORKSHOP (Windows).bat</code>.
+  <li><b>Install Node.js</b> if it is not there: <a href="https://nodejs.org">nodejs.org</a>, the <b>LTS</b> version, then Next on every screen. Any version from 20 upwards works. You do <b>not</b> need Python or Visual Studio.</li>
+  <li><b>Unzip the Factory</b> to a permanent place, for example <code>C:\SchoolFactory</code>. Avoid the Desktop and Downloads, and avoid folders that OneDrive syncs.</li>
+  <li><b>Double-click</b> <code>START SCHOOL FACTORY (Windows).bat</code>. Your browser opens the Factory at <code>http://localhost:4321</code>. Keep the black window open while you work; closing it closes the Factory.</li>
+  <li><b>Follow the Start page.</b> It lists everything below in order and highlights what is next.</li>
+  <li><b>Make your signing key</b> (Licences page). Give it a password of at least 6 characters, and <b>write the password down</b> somewhere safe. Each time you start the Factory, it asks for the password once.</li>
+  <li><b>Back up the key</b> (Licences → Save a backup). It goes to <code>Downloads\School Factory\Key backups</code>. Copy that folder to a USB stick you keep at home, then delete it from the laptop.</li>
+  <li><b>Choose how to build</b> (Settings):
     <ul>
-      <li>The first start downloads the build tools. It needs internet and takes 5 to 15 minutes. It only happens once.</li>
-      <li>Your browser then opens the Workshop page at <code>http://localhost:4321</code>.</li>
-      <li>Keep the black window open while you work. Closing it closes the Workshop.</li>
+      <li><b>On GitHub (recommended).</b> Nothing to install on the laptop. GitHub builds the Windows installer in about 10–15 minutes. You need your private copy of the School System repository on GitHub and a token (steps below).</li>
+      <li><b>On this computer.</b> Press <b>Install build tools</b> (downloads about 400 MB once). Needs Smart App Control off (below).</li>
     </ul>
   </li>
-  <li><b>After your first locked build</b>, a folder called <code>keys</code> appears in the Workshop folder. <b>Back it up immediately</b> (see <a href="#records">section 12</a>).</li>
+</ol>
+
+<h3>Connecting GitHub</h3>
+<ol class="steps">
+  <li>On github.com: your picture → <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>.</li>
+  <li>Repository access: <b>Only select repositories</b> → your School System repository. Permissions: <b>Contents</b> and <b>Actions</b>, both <b>Read and write</b>. Expiry: up to a year (put a reminder in your calendar).</li>
+  <li>In the Factory: <b>Settings</b> → Repository (<code>your-name/school-system</code>), Branch (the repository's main branch), paste the token → <b>Save</b> → <b>Test connection</b>.</li>
+  <li>Keep the repository <b>private</b>: school names, logos and contact details are sent there (never the children's data, never your private key).</li>
 </ol>
 
 <div class="box warn" id="smart-app-control">
   <span class="label">"Smart App Control blocked an app that may be unsafe"</span>
-  <p>This is a Windows 11 protection. It blocks every program that isn't signed with a paid code-signing certificate, and it has no "Run anyway" button. The Workshop's build tools and the School Program are not signed yet, so a computer with Smart App Control <b>On</b> blocks them.</p>
-  <p><b>To use the Workshop on your laptop:</b> open <b>Windows Security → App &amp; browser control → Smart App Control settings</b> and choose <b>Off</b>. Then start the Workshop again.</p>
+  <p>This is a Windows 11 protection. It blocks every program that isn't signed with a paid code-signing certificate, and it has no "Run anyway" button. The build tools and the School Program are not signed yet, so a computer with Smart App Control <b>On</b> blocks them.</p>
+  <p>The Factory itself only needs Node.js (which is signed), so <b>building on GitHub works with Smart App Control on</b>. To build on this computer, or to run the School Program on it: <b>Windows Security → App &amp; browser control → Smart App Control settings → Off</b>.</p>
   <p>On many versions of Windows 11, Smart App Control can't be turned back on afterwards without resetting Windows. Your antivirus (Microsoft Defender) stays on either way.</p>
-</div>
-
-<div class="box warn">
-  <span class="label">If the first start fails</span>
-  Check the internet and double-click the starter again. It carries on from where it stopped. If it fails twice, take a photo of the black window and send it.
 </div>
 
 <!-- ============================================================ -->
@@ -138,14 +153,16 @@
 <p>The School Program has been tested carefully, but never yet on a real Windows computer. Do this rehearsal once with a pretend school before you go to a real client. You need your laptop and one other Windows computer (a friend's or an old one).</p>
 
 <ul class="check">
-  <li><label><input type="checkbox"> In the Workshop, make a copy for a pretend school. Attach the four example files from <code>clients\example</code>. Package: <b>Windows</b>.</label></li>
-  <li><label><input type="checkbox"> The <code>release</code> folder opens with <code>&lt;name&gt;-Setup-1.0.0.exe</code>. Copy it to a USB stick.</label></li>
-  <li><label><input type="checkbox"> On the other computer, run the installer. The program opens on <b>"Activate this copy"</b> with a computer code.</label></li>
-  <li><label><input type="checkbox"> In the Workshop, use <b>Activate a computer</b>: pick the school, type the code, press <b>Make activation key</b>, then <b>Save as a file</b> onto the USB.</label></li>
-  <li><label><input type="checkbox"> On the other computer, press <b>Open the licence file</b> and choose that file. It moves on to sign-in.</label></li>
-  <li><label><input type="checkbox"> Sign in as the owner with the PIN you chose. The 88 example students are already there.</label></li>
+  <li><label><input type="checkbox"> In the Factory: <b>Schools → New school</b>. Fill in Details, Look and Parts, then <b>Save</b>. On the <b>Data</b> tab attach the four example files from <code>clients\example</code> and an owner PIN, then <b>Save</b>.</label></li>
+  <li><label><input type="checkbox"> <b>Builds</b> tab → Build. When it says ready, press <b>Open folder</b>. Copy the installer and the <code>.schooldata</code> file to a USB stick (on the Data tab, <b>Make the data file</b> if it isn't there).</label></li>
+  <li><label><input type="checkbox"> On the other computer, run the installer. The program opens on <b>"Activate this copy"</b>.</label></li>
+  <li><label><input type="checkbox"> Press <b>Save activation file</b> and save it to the USB stick.</label></li>
+  <li><label><input type="checkbox"> In the Factory: <b>Licences → Open activation file</b>, choose it. The school is recognised by itself. Press <b>Make the licence</b>, then <b>Open folder</b> and copy the <code>.schoollicense</code> file to the stick.</label></li>
+  <li><label><input type="checkbox"> Plug the stick back into the other computer. A green box says a licence was found: press <b>Activate now</b>.</label></li>
+  <li><label><input type="checkbox"> The first setup screen finds the data file on the stick: press <b>Open it</b>. Sign in as the owner with the PIN you chose. The 88 example students are there.</label></li>
   <li><label><input type="checkbox"> Try a few screens: take attendance, record a fee payment and print the receipt, switch to Arabic and back.</label></li>
-  <li><label><input type="checkbox"> Copy the same installer to a <b>third</b> computer (or your own laptop) and install. It must ask for activation, and the key from the second computer must be refused.</label></li>
+  <li><label><input type="checkbox"> Build the school once more (it becomes 1.0.2). On the other computer: <b>Settings → About → Updates</b>, with the new <code>.schoolupdate</code> on the stick. Install it; the program should reopen as 1.0.2 with all the data still there.</label></li>
+  <li><label><input type="checkbox"> Copy the same installer to a <b>third</b> computer and install. It must ask for activation, and the licence from the second computer must be refused.</label></li>
 </ul>
 
 <p>If every box is ticked, you are ready for real schools. If anything goes wrong, take a photo of the screen and note which step.</p>
@@ -166,7 +183,7 @@
   <tr><td>Their spreadsheets</td><td>Classes, subjects, students, staff</td><td>Optional, but saves them hours</td></tr>
   <tr><td>Who signs in first (the owner), and their PIN</td><td>Mr Ahmed, PIN 4821</td><td>Recommended</td></tr>
   <tr><td>How many office computers</td><td>2</td><td>Required (see <a href="#computers">section 9</a>)</td></tr>
-  <tr><td>Each computer's code, if you can get it early</td><td>K7QF-3M9D-XW2P-A4TE</td><td>Optional</td></tr>
+  <tr><td>Each computer's activation code, if you can get it early (they install any copy, press Copy activation code, and send it)</td><td>SSA1.eyJ2Ijox…</td><td>Optional</td></tr>
 </table></div>
 
 <h3>The parts you can sell</h3>
@@ -200,25 +217,32 @@
 <!-- ============================================================ -->
 <h2 id="make">6. Making the school's copy</h2>
 
-<ol class="steps">
-  <li>Start the Workshop (double-click the starter). The page opens in your browser.</li>
-  <li><b>The school:</b> fill in the names, phone, email, address, currency, the language it opens in, and the phone country code.</li>
-  <li><b>Look:</b> pick the colour and add the logo. The preview on the right shows how it will look. If it says the buttons will be a little darker, that is deliberate, so white text stays readable.</li>
-  <li><b>What this school gets:</b> tick only the parts they paid for.</li>
-  <li><b>Their data:</b> attach the four CSV files. Fill in <b>Who signs in first</b> and <b>Their PIN</b>. In <b>A note for their staff</b>, write your name and phone number. It appears on the activation screen and the Help screen.</li>
-  <li><b>Keep it on their computers:</b> leave <b>Lock this copy</b> ticked. If you already have their computer codes, type them in, one per line.</li>
-  <li><b>Make it:</b> Package <b>Windows</b>, then press <b>Create</b>. Watch the grey box. The first build takes longer because it downloads Windows parts. After that, a few minutes.</li>
-  <li>When it says <b>Ready</b>, the <code>release</code> folder opens. The installer is <code>&lt;Program name&gt;-Setup-1.0.0.exe</code>. Copy it to the USB stick you take to the school.</li>
-</ol>
+<p>In the Factory: <b>Schools → New school</b>. A school has six tabs; save after each.</p>
+<div class="tablewrap"><table>
+  <tr><th>Tab</th><th>What goes there</th></tr>
+  <tr><td><b>Details</b></td><td>Program and school names in English and Arabic, phone, email, address, currency, the language it opens in, the phone country code, and <b>a note for their staff</b> (put your name and phone number: it shows on the activation screen and the Help screen).</td></tr>
+  <tr><td><b>Look</b></td><td>The colour and the logo, with a live preview. If it says the buttons will be a little darker, that is deliberate, so white text stays readable.</td></tr>
+  <tr><td><b>Parts</b></td><td>Tick only the parts they paid for.</td></tr>
+  <tr><td><b>Data</b></td><td>The four spreadsheets and the owner's name and PIN. <b>Make the data file</b> writes the signed <code>.schooldata</code> file for the USB stick.</td></tr>
+  <tr><td><b>Computers</b></td><td>Leave <b>Lock this copy</b> ticked. If you already have activation codes from their computers, paste them here and those computers open with no activation step. An optional end date. Every licence you issue is listed here.</td></tr>
+  <tr><td><b>Builds</b></td><td>Where (GitHub or this computer), what's new (shown when the school updates), <b>Build</b>, a live log, and every build with <b>Open folder</b>.</td></tr>
+</table></div>
+
+<p>Each build gets the next version: 1.0.1, 1.0.2, 1.0.3… The installer and the signed update file go to <code>Downloads\School Factory\&lt;School&gt;\&lt;version&gt;\</code>. A build on GitHub also puts the data file there.</p>
+
+<div class="box tip">
+  <span class="label">Where the children's data goes</span>
+  A build on <b>GitHub</b> never carries the spreadsheets: the data travels only in the signed <code>.schooldata</code> file on your USB stick. A build on <b>this computer</b> also puts the data inside the installer, so the data file is optional there.
+</div>
 
 <div class="box danger">
   <span class="label">Keep the program name the same, forever</span>
-  The program name is how the system recognises a school. If you rebuild a school later with a different program name, the Workshop treats it as a <b>new school</b>: their installed data will not be found and their activations will not work. To change something later, use <b>Start from an earlier one</b> and leave the program name exactly as it was.
+  The program name is how the system recognises a school. The Factory fixes it after the school is made. A school made again under a different name is a <b>new school</b>: their installed data will not be found and their licences and updates will not work.
 </div>
 
 <div class="box tip">
   <span class="label">A demo for a school that hasn't bought yet</span>
-  Untick <b>Lock this copy</b>. That copy runs on any computer, so only use it for demos. Don't attach real data to a demo.
+  On the Computers tab, untick <b>Lock this copy</b>. That copy runs on any computer, so only use it for demos. Don't attach real data to a demo.
 </div>
 
 <!-- ============================================================ -->
@@ -233,27 +257,30 @@
 </ol>
 
 <h3>Activate</h3>
-<p>The first time it opens, the program shows <b>Activate this copy</b> and a code like <code>K7QF-3M9D-XW2P-A4TE</code>. (If you typed this computer's code in the Workshop before building, it skips this and goes straight to sign-in.)</p>
+<p>The first time it opens, the program shows <b>Activate this copy</b>. (If you pasted this computer's activation code on the Computers tab before building, it skips this.)</p>
 
 <div class="tablewrap"><table>
-  <tr><th>Option A: you have your laptop with you</th><th>Option B: you're not at the school</th></tr>
+  <tr><th>Option A: by USB stick (best)</th><th>Option B: by WhatsApp</th></tr>
   <tr><td>
     <ol>
-      <li>In the Workshop: <b>Activate a computer</b>, pick the school, type the code, press <b>Make activation key</b>.</li>
-      <li>Press <b>Save as a file</b> and copy the file to the USB stick.</li>
-      <li>On the school's computer: <b>Open the licence file</b>, then choose it.</li>
+      <li>On the school's computer: <b>Save activation file</b>, onto the stick.</li>
+      <li>In the Factory: <b>Licences → Open activation file</b>. The school is recognised by itself. <b>Make the licence</b>, then <b>Open folder</b> and copy the <code>.schoollicense</code> file to the stick.</li>
+      <li>Plug the stick into the school's computer: a green box appears. Press <b>Activate now</b>.</li>
     </ol>
   </td><td>
     <ol>
-      <li>The school sends you the code by WhatsApp (they can press <b>Copy the code</b>).</li>
-      <li>In the Workshop: make the key, press <b>Copy</b>, and paste it into WhatsApp.</li>
+      <li>On the school's computer: <b>Copy activation code</b> and send it to you by WhatsApp.</li>
+      <li>In the Factory: <b>Licences</b>, paste the code, <b>Make the licence</b>, <b>Copy</b>, and send it back.</li>
       <li>On the school's computer: paste it into the box and press <b>Activate</b>. Extra words in the message don't matter.</li>
     </ol>
   </td></tr>
 </table></div>
 
-<p>The codes are easy to read aloud. The letters I, L, O and U are never used, and typing them by mistake is corrected automatically.</p>
-<p>Each key you make is also saved in <code>clients\&lt;school&gt;\licences</code>, as your record of which computers each school has.</p>
+<p>With your laptop at the school, it is all one visit. If they can only phone, they can read out the short code (like <code>K7QF-3M9D-XW2P-A4TE</code>) and you paste that instead. It works, but locks only to the Windows installation, so prefer the file or the code.</p>
+<p>A licence can have an end date (for a yearly subscription). If the computer's clock is set back to stretch it, the program stops until the date is right.</p>
+
+<h3>Load their data</h3>
+<p>After activation, the first setup screen looks on the stick for the school's data file. When it says it found it, press <b>Open it</b>: the school, classes, students, staff and owner account are filled in, and the program goes to sign-in. (A build made on this computer already has the data inside, and skips this.)</p>
 
 <!-- ============================================================ -->
 <h2 id="handover">8. Handing over to the school</h2>
@@ -290,7 +317,7 @@
 <ul>
   <li><b>Recommended:</b> one main office computer holds the school's data.</li>
   <li>A second computer only makes sense for a separate job, such as the library desk, or as a spare that receives a backup.</li>
-  <li>Every computer needs its own activation: make a key for each code. You can also put several codes in one key by typing them separated by commas.</li>
+  <li>Every computer needs its own activation: one licence per activation file. You can also put several activation codes in one licence by pasting them on separate lines.</li>
   <li><b>Online Exams</b> are different: students' phones connect to the main computer over the school Wi-Fi. They don't need installing or activating.</li>
   <li>If two Windows accounts on the same computer both use the program, each account has its own data, and each is asked to activate once. The same key works for both, because it is the same computer.</li>
 </ul>
@@ -300,9 +327,8 @@
 
 <h3>"We want to add a part" (e.g. Transport)</h3>
 <ol class="steps">
-  <li>In the Workshop, <b>Start from an earlier one</b> and choose the school. Don't change the program name.</li>
-  <li>Tick the new part. Leave the spreadsheets empty (their data is already in their computer).</li>
-  <li>Create, then install the new installer over the old one at the school. Their data and activation stay. Nothing needs re-entering.</li>
+  <li>In the Factory, open the school, tick the new part on the <b>Parts</b> tab, save, and build.</li>
+  <li>At the school: <b>Settings → About → Updates</b> with the new <code>.schoolupdate</code> on the stick. Their data and activation stay. Nothing needs re-entering.</li>
 </ol>
 
 <h3>"We have a new computer" / "the old one broke"</h3>
@@ -317,12 +343,14 @@
 
 <h3>"It suddenly says Activate this copy again"</h3>
 <ul>
-  <li>Did they reinstall Windows, replace the computer, or sign in with a different Windows account? Then it's a new code, or a new account: activate again.</li>
+  <li>Did they reinstall Windows, replace the computer or its motherboard, or sign in with a different Windows account? Then the computer reads as new: activate again. (Upgrading one part, like the processor, does not need this.)</li>
+  <li>If it says the licence <b>has ended</b>, it had an end date: make a new licence with a later date.</li>
+  <li>If it says <b>the computer's date is wrong</b>, set the correct date and time in Windows and open the program again.</li>
   <li>If it says <b>"licensed for a different computer"</b>, the program or its data folder was copied from another computer. That is the copy protection working.</li>
 </ul>
 
 <h3>A new version of the system</h3>
-<p>When there are improvements, rebuild each school with <b>Start from an earlier one</b> and install over the top. Data and activation are kept. Take a backup first anyway.</p>
+<p>When there are improvements, open the school in the Factory and build again (write what's new in the box: the school sees it). Copy the new <code>.schoolupdate</code> file to a stick. At the school: <b>Settings → About → Updates</b>. It finds the update on the stick, shows what's new, and <b>Back up and install</b> backs up their data, installs, and reopens the program on the new version. An update for another school, or an older version, is refused.</p>
 
 <h3>"We didn't pay / we stopped"</h3>
 <p>Be aware: an activation is <b>permanent</b>. There is no expiry and no way to switch a school off remotely. Agree payment before you activate.</p>
@@ -346,47 +374,56 @@
 <!-- ============================================================ -->
 <h2 id="records">12. Your records and backups</h2>
 
-<p>Your Workshop folder holds your business. Three parts matter:</p>
+<p>Your Factory folder holds your business. Three parts matter:</p>
 <div class="tablewrap"><table>
   <tr><th>Folder</th><th>What it holds</th><th>If lost</th></tr>
-  <tr><td><code>keys</code></td><td>Your signing key</td><td><b>Serious:</b> you can't activate any new or replaced computer for schools you already delivered. They would need a full rebuild, reinstall and restore.</td></tr>
-  <tr><td><code>brands</code></td><td>Each school's settings (name, colour, parts)</td><td>You'd have to re-enter each school to rebuild it</td></tr>
-  <tr><td><code>clients</code></td><td>Each school's logo, spreadsheets and activation keys</td><td>You lose your records of their computers</td></tr>
+  <tr><td><code>keys</code></td><td>Your signing key (password-protected if you set one)</td><td><b>Serious:</b> you can't activate a new or replaced computer, or send an update, for schools you already delivered. They would need a full reinstall.</td></tr>
+  <tr><td><code>brands</code></td><td>Each school's settings (name, colour, parts)</td><td>You'd have to re-enter each school</td></tr>
+  <tr><td><code>clients</code></td><td>Each school's logo, spreadsheets, build history and every licence issued</td><td>You lose your records of their computers and versions</td></tr>
 </table></div>
 
 <ul class="check">
-  <li><label><input type="checkbox"> After your first locked build, copy the <b>whole Workshop folder</b> (at least <code>keys</code>, <code>brands</code> and <code>clients</code>) to a USB stick you keep at home. That stick is not the one you take to schools.</label></li>
+  <li><label><input type="checkbox"> After your first school, copy the <b>whole Factory folder</b> (at least <code>keys</code>, <code>brands</code> and <code>clients</code>) to a USB stick you keep at home. That stick is not the one you take to schools.</label></li>
   <li><label><input type="checkbox"> Repeat after every new school.</label></li>
+  <li><label><input type="checkbox"> Keep the key's password written down somewhere safe, apart from the backup stick.</label></li>
   <li><label><input type="checkbox"> Put a password on your laptop. The <code>clients</code> folder holds children's names and parents' phone numbers.</label></li>
 </ul>
 
+<p>Your GitHub token is not in the Factory folder: it is kept, encrypted with your Windows account, in your user profile. On a new laptop, paste a token again in Settings.</p>
+
 <div class="box danger">
-  <span class="label">Never give anyone <code>keys\license-private.pem</code></span>
-  Whoever has it can activate copies of your system on any computer.
+  <span class="label">Never give anyone <code>keys\license-private.pem</code> or its password</span>
+  Together they can activate copies of your system on any computer.
 </div>
 
 <!-- ============================================================ -->
 <h2 id="never">13. Never do these</h2>
 <ul>
-  <li>Never give a school the Workshop folder, or anything from <code>keys</code>, <code>brands</code> or <code>clients</code>. They only get the installer and activation keys.</li>
-  <li>Never change a school's program name when rebuilding (section 6).</li>
+  <li>Never give a school the Factory folder, or anything from <code>keys</code>, <code>brands</code> or <code>clients</code>. They only get the installer, the data file, update files and licence files.</li>
+  <li>Never make a school again under a different program name (section 6).</li>
   <li>Never put a real school's data into an unlocked demo copy.</li>
-  <li>Never delete the <code>keys</code> folder. If the Workshop complains that one key file is missing, restore it from your backup. Don't let it make new ones.</li>
-  <li>Never activate before you're paid. Activations can't be taken back.</li>
+  <li>Never delete the <code>keys</code> folder. If the Factory says one key file is missing, restore it from your backup. Don't let it make new ones.</li>
+  <li>Never make your GitHub repository public.</li>
+  <li>Never activate before you're paid. An activation without an end date can't be taken back.</li>
   <li>Never uninstall to "fix" things at a school without a backup on USB first.</li>
 </ul>
 
 <!-- ============================================================ -->
-<h2 id="workshop-problems">14. When the workshop has a problem</h2>
+<h2 id="workshop-problems">14. When the Factory has a problem</h2>
 <div class="tablewrap"><table>
   <tr><th>What you see</th><th>Do this</th></tr>
   <tr><td>"Node.js is not installed"</td><td>Install the LTS version from nodejs.org, then start again</td></tr>
-  <tr><td>"The build tools could not be downloaded"</td><td>Check the internet and start again. It continues from where it stopped.</td></tr>
-  <tr><td>"The workshop is already running"</td><td>It's open in another black window. Use that one, or close it and start again.</td></tr>
-  <tr><td>The page says "It did not finish"</td><td>The reason is at the end of the grey box. Often it's a spreadsheet problem (a file with no readable rows) or the internet. Send a screenshot if unclear.</td></tr>
-  <tr><td>"is not a computer code"</td><td>A code has 16 letters and digits, in four groups of four. Check for a missing character.</td></tr>
-  <tr><td>"was built unlocked, so it needs no activation"</td><td>That school was built as a demo. Rebuild it with <b>Lock this copy</b> ticked.</td></tr>
-  <tr><td>"Smart App Control blocked an app"</td><td>Turn Smart App Control off on this laptop (<a href="#smart-app-control">section 2</a>), then start the Workshop again</td></tr>
+  <tr><td>"The factory is already running"</td><td>It's open in another black window. Use that one, or close it and start again.</td></tr>
+  <tr><td>"Your signing key is locked" / "Enter your signing key's password first"</td><td>Licences page → enter the password → Unlock</td></tr>
+  <tr><td>"GitHub did not accept the token"</td><td>The token expired or was mistyped. Make a new one (section 2) and paste it in Settings.</td></tr>
+  <tr><td>"…needs Contents and Actions set to Read and write"</td><td>Edit the token on GitHub and give it those two permissions</td></tr>
+  <tr><td>"GitHub only starts builds from the default branch"</td><td>In Settings, set Branch to the name it gives</td></tr>
+  <tr><td>A build on GitHub failed</td><td>Press <b>GitHub ↗</b> in the build list to see the reason, and send a screenshot</td></tr>
+  <tr><td>A build on this computer stopped</td><td>The reason is at the end of the black log box. Often it's a spreadsheet (a file with no readable rows) or the internet.</td></tr>
+  <tr><td>"That activation code comes from …, not …"</td><td>The school sent a code from another school's copy. Check you have the right computer.</td></tr>
+  <tr><td>"…is incomplete or was changed"</td><td>The code was cut short in the message. Ask them to <b>Save activation file</b> instead.</td></tr>
+  <tr><td>"was built unlocked, so it needs no activation"</td><td>That school was made as a demo. Tick <b>Lock this copy</b> and build again.</td></tr>
+  <tr><td>"Smart App Control blocked an app"</td><td>Build on GitHub instead, or turn Smart App Control off on this laptop (<a href="#smart-app-control">section 2</a>)</td></tr>
   <tr><td>The browser page didn't open</td><td>Open <code>http://localhost:4321</code> yourself</td></tr>
 </table></div>
 
@@ -394,11 +431,13 @@
 <h2 id="where">15. Where things are</h2>
 <div class="tablewrap"><table>
   <tr><th>What</th><th>Where</th></tr>
-  <tr><td>Finished installers</td><td><code>Workshop folder\release\</code></td></tr>
-  <tr><td>Each school's settings</td><td><code>Workshop folder\brands\&lt;school&gt;.json</code></td></tr>
-  <tr><td>Each school's files and activation keys</td><td><code>Workshop folder\clients\&lt;school&gt;\</code></td></tr>
-  <tr><td>Your signing key</td><td><code>Workshop folder\keys\</code></td></tr>
-  <tr><td>Example spreadsheets</td><td><code>Workshop folder\clients\example\</code></td></tr>
+  <tr><td>Installers, update files, data files</td><td><code>Downloads\School Factory\&lt;School&gt;\&lt;version&gt;\</code></td></tr>
+  <tr><td>Licence files you made</td><td><code>Downloads\School Factory\&lt;School&gt;\licences\</code></td></tr>
+  <tr><td>Key backups</td><td><code>Downloads\School Factory\Key backups\</code> (copy to a stick, then delete)</td></tr>
+  <tr><td>Each school's settings</td><td><code>Factory folder\brands\&lt;school&gt;.json</code></td></tr>
+  <tr><td>Each school's files, builds and licence history</td><td><code>Factory folder\clients\&lt;school&gt;\</code></td></tr>
+  <tr><td>Your signing key</td><td><code>Factory folder\keys\</code></td></tr>
+  <tr><td>Example spreadsheets</td><td><code>Factory folder\clients\example\</code></td></tr>
   <tr><td>A school's data, on their computer</td><td><code>C:\Users\&lt;their name&gt;\AppData\Roaming\school-system-&lt;school&gt;\school_data.db</code><br>(the licence file and <code>startup.log</code> are in the same folder)</td></tr>
   <tr><td>A school's automatic backups</td><td>The <code>backups</code> folder inside that same folder. Also listed under <b>Settings → Backup &amp; safety</b></td></tr>
 </table></div>

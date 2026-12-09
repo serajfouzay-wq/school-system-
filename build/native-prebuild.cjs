@@ -112,6 +112,11 @@ async function installPrebuild(dest, platform, arch) {
 
   const binary = extractFromTarGz(archive, 'better_sqlite3.node')
   fs.mkdirSync(path.dirname(dest), { recursive: true })
+  // electron-builder hard-links node_modules into the package where it can.
+  // Writing through such a link would replace the build tools' own copy too
+  // (a Windows driver in node_modules breaks the next build on Linux), so the
+  // link is removed first and a separate file written in its place.
+  fs.rmSync(dest, { force: true })
   fs.writeFileSync(dest, binary)
   return binary
 }
