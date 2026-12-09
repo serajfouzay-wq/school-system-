@@ -21,6 +21,15 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const file = args.find((a) => !a.startsWith('-'))
 const targets = args.filter((a) => ['--win', '--mac', '--linux', '--dir'].includes(a))
+// Each build of a school gets a higher version (the factory counts them), so
+// an update file can tell new from old. Without one, package.json's.
+const version = args.find((a) => a.startsWith('--version='))?.slice(10) ?? null
+if (version && !/^\d+\.\d+\.\d+$/.test(version)) {
+  console.error(`  Stopped: "${version}" is not a version like 1.0.3.`)
+  process.exit(1)
+}
+// Where the installer goes; the factory gives each build its own folder.
+const output = args.find((a) => a.startsWith('--out='))?.slice(6) ?? null
 
 if (!file) {
   console.error('Usage: npm run school -- brands/<school>.json [--win|--mac|--linux|--dir]')
@@ -120,6 +129,8 @@ run('electron-builder', [
   `-c.appId=${appId}`,
   `-c.nsis.shortcutName=${productName}`,
   `-c.linux.executableName=${executableName}`,
+  ...(version ? [`-c.extraMetadata.version=${version}`] : []),
+  ...(output ? [`-c.directories.output=${output}`] : []),
   // Copies build/preseed into the package as resources/preseed, which is
   // where the app looks on its first run. Only passed when there is something
   // to copy: electron-builder fails on a path that is not there.

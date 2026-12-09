@@ -561,3 +561,13 @@ export interface DataPackResult extends DataPackInfo {
   sections: number
   subjects: number
 }
+
+/* ---------- Updates from a file ---------- */
+
+export interface UpdateInfo {
+  file: string
+  version: string
+  current: string
+  notes: string
+  made: string
+}

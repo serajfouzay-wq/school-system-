@@ -9,7 +9,7 @@ import { api } from '@/lib/api'
 import { appNameFor, brand, applyBrandColor } from '@/lib/brand'
 import { useAsync } from '@/lib/hooks'
 import { useApp, useLang, useNumerals, useCalendarType } from '@/store/app'
-import type { Role, User } from '@shared/types'
+import type { Role, User, UpdateInfo } from '@shared/types'
 import { assignableRoles, canActOnRole, can } from '@shared/permissions'
 import { Button, ChoiceCard } from '@/components/ui/Button'
 import { Card, CardTitle } from '@/components/ui/Card'
@@ -612,6 +612,8 @@ function AboutSettings() {
         </div>
       </Card>
 
+      {can(currentRole, 'school.settings') && <UpdateCard />}
+
       {!seeded && can(currentRole, 'school.dangerZone') && (
         <Card>
           <CardTitle>{t('settings.loadDemoData')}</CardTitle>
@@ -641,5 +643,68 @@ function AboutSettings() {
         onCancel={() => setConfirmDemo(false)}
       />
     </div>
+  )
+}
+
+/**
+ * A new version from the factory, on a USB stick. Checked in full before
+ * anything is offered; installing backs up first and reopens the program.
+ */
+function UpdateCard() {
+  const { t } = useTranslation()
+  const toast = useApp((s) => s.toast)
+  const [ready, setReady] = useState<UpdateInfo | null>(null)
+  const [found, setFound] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    api.update.find().then((u) => { if (alive && u) { setReady(u); setFound(true) } }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+
+  const choose = async () => {
+    try {
+      const u = await api.update.choose()
+      if (u) { setReady(u); setFound(false) }
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    }
+  }
+
+  const install = async () => {
+    if (!ready) return
+    setBusy(true)
+    try {
+      await api.update.install(ready.file)
+      toast(t('settings.updateInstalling'), 'success')
+    } catch (e) {
+      toast((e as Error).message, 'error')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <CardTitle>{t('settings.updates')}</CardTitle>
+      <p className="mb-4 text-sm text-ink-500 dark:text-ink-300">{t('settings.updatesHelp')}</p>
+      {ready ? (
+        <div className="space-y-3">
+          <p className="font-semibold">{t(found ? 'settings.updateFound' : 'settings.updateReady', { version: ready.version, current: ready.current })}</p>
+          {ready.notes && (
+            <div className="rounded-xl bg-ink-50 p-3 text-sm dark:bg-ink-800">
+              <p className="mb-1 font-semibold">{t('settings.updateNotes')}</p>
+              <p className="whitespace-pre-line" dir="auto">{ready.notes}</p>
+            </div>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" loading={busy} onClick={() => void install()}>{t('settings.updateInstall')}</Button>
+            <Button onClick={() => void choose()} disabled={busy}>{t('settings.updateOpen')}</Button>
+          </div>
+        </div>
+      ) : (
+        <Button onClick={() => void choose()}>{t('settings.updateOpen')}</Button>
+      )}
+    </Card>
   )
 }

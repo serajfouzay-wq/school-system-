@@ -27,6 +27,7 @@ import { actionIsOff } from '../shared/modules.mjs'
 import brand from './brand'
 import * as license from './license'
 import * as datapack from './datapack'
+import * as updates from './updates'
 import type { Capability } from '../shared/permissions'
 
 /** The signed-in user, tracked in the main process so services can stamp
@@ -88,6 +89,9 @@ const REQUIRED: Record<string, Capability | 'public'> = {
   'datapack.find': 'public',
   'datapack.choose': 'public',
   'datapack.import': 'public',
+  'update.find': 'school.settings',
+  'update.choose': 'school.settings',
+  'update.install': 'school.settings',
   'license.status': 'public',
   'license.activate': 'public',
   'license.activateFromFile': 'public',
@@ -622,6 +626,22 @@ const handlers: Record<string, Handler> = {
     return license.saveActivation(res.filePath)
   },
   'license.findOnDrives': () => license.findLicenceOnDrives(),
+  'update.find': () => updates.findUpdateOnDrives(),
+  'update.choose': async () => {
+    const win = BrowserWindow.getFocusedWindow()
+    const opts: Electron.OpenDialogOptions = {
+      title: 'Open the update file',
+      properties: ['openFile'],
+      filters: [{ name: 'Update', extensions: ['schoolupdate'] }, { name: 'All files', extensions: ['*'] }],
+    }
+    const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
+    if (res.canceled || !res.filePaths[0]) return null
+    return updates.previewUpdate(res.filePaths[0])
+  },
+  'update.install': ({ file }) => {
+    if (typeof file !== 'string' || !file.toLowerCase().endsWith('.schoolupdate')) throw new Error('That is not an update file.')
+    return updates.installUpdate(file)
+  },
   'datapack.find': () => datapack.findPackOnDrives(),
   'datapack.choose': async () => {
     const win = BrowserWindow.getFocusedWindow()

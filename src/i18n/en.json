@@ -525,7 +525,15 @@
     "checkUpdates": "Check for updates",
     "loadDemoData": "Load example data",
     "loadDemoConfirm": "This fills an empty system with a pretend school. Continue?",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "updates": "Updates",
+    "updatesHelp": "Install a new version from an update file (.schoolupdate) on a USB stick. Your data is backed up first and stays as it is.",
+    "updateOpen": "Open an update file",
+    "updateFound": "An update is on the USB stick: version {{version}} (this computer has {{current}}).",
+    "updateReady": "Version {{version}} is ready to install (this computer has {{current}}).",
+    "updateNotes": "What's new",
+    "updateInstall": "Back up and install",
+    "updateInstalling": "Installing. The program will close and open again on the new version."
   },
   "recycle": {
     "title": "Recycle Bin",
