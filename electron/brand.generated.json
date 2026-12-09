@@ -1,30 +1,17 @@
 {
-  "id": "locktest",
-  "appName": "Lock Test School",
+  "id": "default",
+  "appName": "School System",
   "color": "#1f5ceb",
-  "school": {
-    "name": "Al Noor International School",
-    "name_ar": "مدرسة النور الدولية",
-    "address": "Tripoli, Libya",
-    "phone": "+218 91 234 5678",
-    "email": "office@alnoor.example",
-    "currency": "LYD",
-    "country_code": "218",
-    "language": "ar",
-    "calendar_type": "gregorian",
-    "numeral_system": "western",
-    "grading_scale": "percentage"
-  },
+  "school": {},
   "modules": {
     "grades": true,
     "exams": true,
     "fees": true,
     "timetable": true,
     "library": true,
-    "transport": false,
+    "transport": true,
     "announcements": true,
     "reports": true,
     "whatsapp": true
-  },
-  "licenseKey": "MCowBQYDK2VwAyEATP/923gZS4tIk3EunbNxXKVJmZaA4HR9V/82PjQWxNQ="
+  }
 }
