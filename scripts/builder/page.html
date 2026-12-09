@@ -3,449 +3,596 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>School System Workshop</title>
+<title>School Factory</title>
 <style>
   :root {
-    --bg: #f4f6fa; --surface: #fff; --border: #d9dde5; --text: #23272f; --muted: #57647b;
-    --accent: #1f5ceb; --accent-fg: #fff; --radius: 14px;
+    --bg: #f3f5f9; --surface: #fff; --sunk: #eef1f6; --border: #d8dde6; --text: #20242c; --muted: #5a6577;
+    --accent: #1f5ceb; --accent-fg: #fff; --ok: #047857; --ok-soft: #e7f6ef; --warn: #b45309; --warn-soft: #fff6e8;
+    --bad: #b91c1c; --bad-soft: #fdeeee; --radius: 14px;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#14171d; --surface:#1d2129; --border:#333a46; --text:#eef0f4; --muted:#b8c0ce; }
+    :root { --bg:#12151b; --surface:#1b1f27; --sunk:#151920; --border:#303846; --text:#eef0f4; --muted:#b1bacb;
+      --ok:#34d399; --ok-soft:#0f2a20; --warn:#fbbf24; --warn-soft:#2c2210; --bad:#fca5a5; --bad-soft:#331616; }
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.55;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  }
-  header { padding: 22px 24px 8px; }
-  h1 { margin: 0; font-size: 26px; }
-  header p { margin: 4px 0 0; color: var(--muted); }
-  .wrap { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; padding: 16px 24px 40px; align-items: start; }
-  @media (max-width: 950px) { .wrap { grid-template-columns: 1fr; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  a { color: var(--accent); }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+  @media (max-width: 820px) { .app { grid-template-columns: 1fr; } nav.side { position: static !important; height: auto !important; flex-direction: row !important; flex-wrap: wrap; } }
+  nav.side { position: sticky; top: 0; height: 100vh; background: var(--surface); border-inline-end: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; }
+  nav.side .brand { font-weight: 800; font-size: 17px; padding: 4px 10px 14px; }
+  nav.side .brand small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+  nav.side a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 600; }
+  nav.side a.on { background: var(--accent); color: var(--accent-fg); }
+  nav.side a:not(.on):hover { background: var(--sunk); }
+  nav.side .grow { flex: 1; }
+  .keychip { font-size: 12px; color: var(--muted); padding: 8px 10px; border-top: 1px solid var(--border); margin-top: 8px; }
+  main { padding: 26px clamp(16px, 3vw, 36px) 60px; min-width: 0; max-width: 1100px; }
+  h1 { margin: 0 0 4px; font-size: 25px; }
+  h2 { margin: 0 0 6px; font-size: 18px; }
+  h3 { margin: 0 0 6px; font-size: 15px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
-  .card h2 { margin: 0 0 4px; font-size: 17px; }
-  .card .hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
-  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
-  input[type=text], input[type=password], select, textarea {
-    width: 100%; padding: 10px 12px; font: inherit; font-size: 15px; color: var(--text);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  .hint { color: var(--muted); font-size: 13.5px; margin: 0 0 12px; }
+  label { display: block; font-weight: 600; font-size: 13.5px; margin-bottom: 5px; }
+  input[type=text], input[type=password], input[type=date], select, textarea {
+    width: 100%; padding: 9px 11px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
   }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px;
-  }
+  textarea.code { font: 12.5px/1.5 ui-monospace, Consolas, monospace; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .row.one { grid-template-columns: 1fr; }
+  .row.one { grid-template-columns: 1fr; } .row.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 640px) { .row, .row.three { grid-template-columns: 1fr; } }
   .rtl { direction: rtl; }
-  .colour { display: flex; align-items: center; gap: 12px; }
-  input[type=color] { width: 62px; height: 44px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: none; cursor: pointer; }
-  .swatches { display: flex; gap: 3px; margin-top: 10px; }
-  .swatches span { flex: 1; height: 26px; border-radius: 4px; }
-  .warn { color: #b45309; font-size: 14px; margin-top: 8px; }
-  .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .mod { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 15px; }
+  button, .btn { font: inherit; font-weight: 700; padding: 10px 18px; border-radius: 11px; border: 1px solid transparent; background: var(--accent); color: var(--accent-fg); cursor: pointer; text-decoration: none; display: inline-block; }
+  button.ghost, .btn.ghost { background: var(--surface); color: var(--text); border-color: var(--border); font-weight: 600; }
+  button.small { padding: 6px 12px; font-size: 13px; }
+  button[disabled] { opacity: .5; cursor: default; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .pill.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+  .pill.bad { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+  .note { border-radius: 12px; padding: 11px 14px; margin: 10px 0; font-size: 14px; }
+  .note.ok { background: var(--ok-soft); color: var(--ok); } .note.warn { background: var(--warn-soft); color: var(--warn); } .note.bad { background: var(--bad-soft); color: var(--bad); }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .step { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .step .dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--sunk); color: var(--muted); }
+  .step.done .dot { background: var(--ok); color: #fff; } .step.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .step.next .dot { background: var(--accent); color: var(--accent-fg); }
+  .step p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+  .schools { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .school { all: unset; cursor: pointer; display: grid; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .school:hover { border-color: var(--accent); }
+  .school .sw { width: 34px; height: 34px; border-radius: 9px; }
+  .school b { font-size: 16px; } .school span { color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin: 14px 0 18px; }
+  .tabs button { background: none; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 9px 14px; font-weight: 700; }
+  .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+  .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .mod { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-weight: 500; margin: 0; }
   .mod input { width: 17px; height: 17px; accent-color: var(--accent); }
   .mod.off { opacity: .55; }
-  .file { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
-  .file b { font-size: 14px; min-width: 88px; }
+  .file { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 10px; }
   .file .name { font-size: 13px; color: var(--muted); }
-  input[type=file] { font-size: 13px; max-width: 230px; }
-  button {
-    font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 11px; border: 1px solid transparent;
-    background: var(--accent); color: var(--accent-fg); cursor: pointer;
-  }
-  button.ghost { background: none; color: var(--text); border-color: var(--border); font-weight: 600; }
-  button[disabled] { opacity: .55; cursor: default; }
-  .preview .app { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .preview .top { display: flex; align-items: center; gap: 10px; padding: 11px 13px; background: var(--accent); color: var(--accent-fg); }
-  .preview .mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: rgba(255,255,255,.22); overflow: hidden; }
+  .colour { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  input[type=color] { width: 58px; height: 42px; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: none; cursor: pointer; }
+  .swatches { display: flex; gap: 3px; margin-top: 10px; } .swatches span { flex: 1; height: 24px; border-radius: 4px; }
+  .preview { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; max-width: 340px; }
+  .preview .top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--accent); color: var(--accent-fg); }
+  .preview .mark { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.22); overflow: hidden; }
   .preview .mark img { width: 100%; height: 100%; object-fit: cover; }
-  .preview .menu { padding: 8px; font-size: 14px; }
-  .preview .menu div { padding: 6px 9px; border-radius: 7px; }
+  .preview .menu { padding: 8px; font-size: 13.5px; } .preview .menu div { padding: 5px 9px; border-radius: 7px; }
   .preview .menu div.on { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
-  pre#log {
-    background: #11151c; color: #d7e0ea; padding: 14px; border-radius: 11px; font-size: 13px;
-    max-height: 340px; overflow: auto; white-space: pre-wrap; margin: 0; display: none;
-  }
-  .done { border-color: #059669; }
-  .done h2 { color: #059669; }
-  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .status { font-size: 14px; color: var(--muted); }
+  pre.log { background: #10141b; color: #d6dfe9; padding: 12px; border-radius: 11px; font-size: 12.5px; max-height: 320px; overflow: auto; white-space: pre-wrap; margin: 12px 0 0; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: start; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  code { background: var(--sunk); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; word-break: break-all; }
+  .sticky-save { position: sticky; bottom: 0; background: linear-gradient(to top, var(--bg) 70%, transparent); padding: 14px 0 6px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<header>
-  <h1>School System Workshop</h1>
-  <p>Make one school's copy of the system. Nothing here changes the program itself. New here? Read the <a href="/playbook" target="_blank" style="color:var(--accent);font-weight:600">Playbook</a>.</p>
-</header>
-
-<div class="wrap">
-  <div>
-    <div class="card">
-      <h2>The school</h2>
-      <p class="hint">The name goes on the window, the installer and the shortcut.</p>
-      <div class="row">
-        <div><label for="appName">Program name *</label><input id="appName" type="text" placeholder="Al Fajr School System"></div>
-        <div><label for="appNameAr">Program name in Arabic</label><input id="appNameAr" type="text" class="rtl" placeholder="نظام مدرسة الفجر"></div>
-      </div>
-      <div class="row">
-        <div><label for="schoolName">School name</label><input id="schoolName" type="text" placeholder="Al Fajr School"></div>
-        <div><label for="schoolNameAr">School name in Arabic</label><input id="schoolNameAr" type="text" class="rtl" placeholder="مدرسة الفجر"></div>
-      </div>
-      <div class="row">
-        <div><label for="phone">Phone</label><input id="phone" type="text" placeholder="+218 91 234 5678"></div>
-        <div><label for="email">Email</label><input id="email" type="text" placeholder="office@school.ly"></div>
-      </div>
-      <div class="row">
-        <div><label for="address">Address</label><input id="address" type="text" placeholder="Tripoli, Libya"></div>
-        <div><label for="currency">Currency</label><input id="currency" type="text" value="LYD"></div>
-      </div>
-      <div class="row">
-        <div><label for="language">Language it opens in</label>
-          <select id="language"><option value="ar">العربية</option><option value="en">English</option></select></div>
-        <div><label for="country">Phone country code</label><input id="country" type="text" value="218"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Look</h2>
-      <p class="hint">One colour. Everything else — buttons, menus, charts, printed pages — comes from it.</p>
-      <div class="colour">
-        <input id="color" type="color" value="#1f5ceb" aria-label="Main colour">
-        <input id="colorText" type="text" value="#1f5ceb" style="max-width:140px;font-family:ui-monospace,monospace">
-        <div class="file" style="margin:0">
-          <b>Logo</b><input id="logo" type="file" accept="image/*"><span class="name" id="logoName">optional</span>
-        </div>
-      </div>
-      <div class="swatches" id="swatches"></div>
-      <div class="warn" id="colorWarn" hidden></div>
-    </div>
-
-    <div class="card">
-      <h2>What this school gets</h2>
-      <p class="hint">Anything switched off is not in the menu and is refused by the program, not merely hidden. Students, staff, attendance, classes and settings are always included.</p>
-      <div class="modules" id="modules"></div>
-    </div>
-
-    <div class="card">
-      <h2>Their data, ready before you send it</h2>
-      <p class="hint">Attach the school's spreadsheets and the program arrives with everything already entered. Leave them empty and the client gets the setup wizard instead. CSV files; column names are matched loosely, in English or Arabic.</p>
-      <div class="file"><b>Classes</b><input type="file" accept=".csv,text/csv" data-kind="classes"><span class="name"></span></div>
-      <div class="file"><b>Subjects</b><input type="file" accept=".csv,text/csv" data-kind="subjects"><span class="name"></span></div>
-      <div class="file"><b>Students</b><input type="file" accept=".csv,text/csv" data-kind="students"><span class="name"></span></div>
-      <div class="file"><b>Staff</b><input type="file" accept=".csv,text/csv" data-kind="staff"><span class="name"></span></div>
-      <div class="row" style="margin-top:14px">
-        <div><label for="ownerName">Who signs in first</label><input id="ownerName" type="text" placeholder="School Owner"></div>
-        <div><label for="ownerPin">Their PIN</label><input id="ownerPin" type="text" inputmode="numeric" placeholder="0000" maxlength="8"></div>
-      </div>
-      <div class="row one">
-        <div><label for="notes">A note for their staff: shown on the Help screen and the activation screen, so put your phone number here</label>
-          <textarea id="notes" rows="2" placeholder="If the program will not start, call ..."></textarea></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Keep it on their computers</h2>
-      <p class="hint">A locked copy opens only on computers you have activated. Copying it — the installer, the installed program or its data — to another computer gives that computer a different code, and it will not open there.</p>
-      <label class="mod" style="margin-bottom:12px"><input type="checkbox" id="lock" checked><span>Lock this copy to the school's computers (recommended)</span></label>
-      <div class="row one" id="machinesRow">
-        <div><label for="machines">Their computer codes, if you already have them</label>
-          <textarea id="machines" rows="2" placeholder="K7QF-3M9D-XW2P-A4TE" style="font-family:ui-monospace,monospace"></textarea>
-          <p class="hint" style="margin:6px 0 0">Optional. One per line. Those computers open it straight away. Any other computer shows its code the first time the program starts — activate it with <b>Activate a computer</b> on the right.</p></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Make it</h2>
-      <div class="bar">
-        <label for="target" style="margin:0">Package</label>
-        <select id="target" style="max-width:220px">
-          <option value="win">Windows</option>
-          <option value="linux">Linux</option>
-          <option value="dir">This machine only (quick test)</option>
-          <option value="none">Just prepare, do not package</option>
-        </select>
-        <button id="go">Create</button>
-        <span class="status" id="status"></span>
-      </div>
-      <pre id="log"></pre>
-    </div>
-  </div>
-
-  <div class="preview">
-    <div class="card">
-      <h2>Preview</h2>
-      <p class="hint">How their copy will look.</p>
-      <div class="app">
-        <div class="top"><span class="mark" id="mark">SS</span><span id="previewName">School System</span></div>
-        <div class="menu" id="menu"></div>
-      </div>
-    </div>
-    <div class="card" id="activateCard">
-      <h2>Activate a computer</h2>
-      <p class="hint">The school reads you the code on their screen. Pick their school, type the code, and give them the key: as a file on the USB stick, or paste it into WhatsApp.</p>
-      <label for="actBrand">School</label>
-      <select id="actBrand" style="margin-bottom:10px"><option value="">—</option></select>
-      <label for="actCode">Computer code</label>
-      <input id="actCode" type="text" placeholder="K7QF-3M9D-XW2P-A4TE" style="font-family:ui-monospace,monospace;margin-bottom:10px">
-      <button id="actGo" type="button">Make activation key</button>
-      <div class="warn" id="actError" hidden></div>
-      <div id="actResult" hidden style="margin-top:12px">
-        <label for="actKey">Activation key</label>
-        <textarea id="actKey" rows="4" readonly style="font-family:ui-monospace,monospace;font-size:12px"></textarea>
-        <div class="bar" style="margin-top:8px">
-          <button type="button" class="ghost" id="actCopy">Copy</button>
-          <button type="button" class="ghost" id="actSave">Save as a file</button>
-        </div>
-      </div>
-      <p class="hint" id="keyInfo" style="margin:14px 0 0"></p>
-    </div>
-
-    <div class="card">
-      <h2>Start from an earlier one</h2>
-      <p class="hint">Loads a school you made before, to change and build again.</p>
-      <select id="existing"><option value="">—</option></select>
-    </div>
-  </div>
+<div class="app">
+  <nav class="side" aria-label="Factory sections">
+    <div class="brand">School Factory<small>Make, build and activate</small></div>
+    <a href="#start" data-nav="start">Start</a>
+    <a href="#schools" data-nav="schools">Schools</a>
+    <a href="#licences" data-nav="licences">Licences</a>
+    <a href="#settings" data-nav="settings">Settings</a>
+    <a href="/playbook" target="_blank">Playbook ↗</a>
+    <div class="grow"></div>
+    <div class="keychip" id="keychip"></div>
+  </nav>
+  <main id="view"></main>
 </div>
 
 <script type="module">
 import { buildPalette, foregroundFor } from '/palette.mjs'
 
-const $ = (id) => document.getElementById(id)
-const ALWAYS = ['Home', 'Students', 'Teachers & Staff', 'Attendance', 'Classes & Subjects']
+const $ = (sel, root = document) => root.querySelector(sel)
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const view = $('#view')
 const MODULE_LABEL = {
-  grades: 'Grades', exams: 'Online Exams', fees: 'Fees', timetable: 'Timetable',
-  library: 'Library', transport: 'Transport', announcements: 'Announcements',
-  reports: 'Reports', whatsapp: 'WhatsApp to parents',
+  grades: 'Grades', exams: 'Online Exams', fees: 'Fees', timetable: 'Timetable', library: 'Library',
+  transport: 'Transport', announcements: 'Announcements', reports: 'Reports', whatsapp: 'WhatsApp to parents',
 }
 const NEEDS = { exams: ['grades'] }
-let logoDataUrl = null, logoFileName = null
-const csv = {}
+const ALWAYS = ['Home', 'Students', 'Teachers & Staff', 'Attendance', 'Classes & Subjects']
 
-// --- modules -------------------------------------------------------------
-const mods = await (await fetch('/api/modules')).json()
-$('modules').innerHTML = mods.modules.map((m) => `
-  <label class="mod" data-m="${m}"><input type="checkbox" checked data-module="${m}"><span>${MODULE_LABEL[m] ?? m}</span></label>`).join('')
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(json.error || 'Something went wrong')
+  return json
+}
+const toDataUrl = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file) })
+const toText = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsText(file) })
+const when = (iso) => iso ? new Date(iso).toLocaleString() : '—'
+const openFolder = (p) => api('/api/open', { path: p }).catch((e) => alertNote(e.message))
+window.openFolder = openFolder
+
+let S = null   // factory state
+async function refresh() { S = await api('/api/state'); renderKeyChip(); return S }
+
+function renderKeyChip() {
+  const k = S.key
+  $('#keychip').innerHTML = !k.exists ? 'No signing key yet'
+    : `Signing key <code>${esc(k.fingerprint)}</code><br>${k.protected ? (k.unlocked ? 'password: open' : '<b style="color:var(--warn)">locked — enter password</b>') : 'no password'}`
+}
+
+function alertNote(msg, kind = 'bad') {
+  const n = document.createElement('div')
+  n.className = `note ${kind}`
+  n.textContent = msg
+  n.style.cssText = 'position:fixed;inset-inline-end:20px;bottom:20px;z-index:9;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.2)'
+  document.body.appendChild(n)
+  setTimeout(() => n.remove(), 6000)
+}
+
+/* ====================================================== Start */
+function stepsFacts() {
+  const k = S.key
+  return [
+    { id: 'key', title: 'Make your signing key', text: 'It is what lets you activate schools\' computers. Made once.', done: k.exists, go: '#licences' },
+    { id: 'password', title: 'Put a password on it (recommended)', text: 'Then a copy of the key folder alone cannot activate anything.', done: k.protected, go: '#licences', optional: true },
+    { id: 'backup', title: 'Back up the key', text: 'Keep the copy on a USB stick at home. Without it, schools you set up cannot get new computers activated.', done: Boolean(S.keysBackedUpAt), go: '#licences' },
+    { id: 'how', title: 'Choose how to build', text: 'On GitHub (nothing to install, recommended), or on this computer (installs build tools once).', done: Boolean(S.github.okAt) || S.tools, go: '#settings' },
+    { id: 'school', title: 'Add your first school', text: 'Name, colour, logo, the parts they bought and their spreadsheets.', done: S.schools.length > 0, go: '#new' },
+    { id: 'build', title: 'Build its installer', text: 'The installer lands in Downloads → School Factory, ready for the USB stick.', done: S.builtAny, go: S.schools[0] ? `#school/${S.schools[0].id}/builds` : '#new' },
+    { id: 'activate', title: 'Activate the school\'s computer', text: 'Open the activation file from their computer here, then give them the licence file.', done: S.licensedAny, go: '#licences' },
+  ]
+}
+
+function renderStart() {
+  const steps = stepsFacts()
+  const next = steps.find((s) => !s.done && !s.optional) ?? steps.find((s) => !s.done)
+  view.innerHTML = `
+    <h1>Start</h1>
+    <p class="lead">${next ? 'Do these in order. The highlighted one is next.' : 'Everything is set up. Make schools from the Schools page.'}</p>
+    <ol class="steps">${steps.map((s, i) => `
+      <li class="step ${s.done ? 'done' : s === next ? 'next' : ''}">
+        <span class="dot">${s.done ? '✓' : i + 1}</span>
+        <div><b>${esc(s.title)}</b><p>${esc(s.text)}</p></div>
+        <a class="btn ${s === next ? '' : 'ghost'}" href="${s.go}">${s.done ? 'Open' : 'Go'}</a>
+      </li>`).join('')}
+    </ol>`
+}
+
+/* ====================================================== Schools */
+function renderSchools() {
+  view.innerHTML = `
+    <div class="bar"><div class="grow"><h1>Schools</h1><p class="lead">Each school gets its own copy: name, colour, logo, parts and data.</p></div>
+      <a class="btn" href="#new">New school</a></div>
+    ${S.schools.length ? `<div class="schools">${S.schools.map((s) => `
+      <button class="school" data-go="#school/${esc(s.id)}">
+        <div class="bar"><span class="sw" style="background:${esc(s.color)}"></span><span class="grow"></span>${s.locked ? '<span class="pill ok">locked</span>' : '<span class="pill warn">demo, unlocked</span>'}</div>
+        <b>${esc(s.appName)}</b>
+        <span>${esc(s.school ?? '')}</span>
+        <span>${s.lastVersion ? `Last build ${esc(s.lastVersion)}` : 'Not built yet'}</span>
+      </button>`).join('')}</div>`
+    : '<div class="card"><h2>No schools yet</h2><p class="hint">Add the first one: it takes a few minutes.</p><a class="btn" href="#new">New school</a></div>'}`
+  view.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { location.hash = b.dataset.go })
+}
+
+/* ====================================================== School editor */
+const TABS = [['details', 'Details'], ['look', 'Look'], ['parts', 'Parts'], ['data', 'Data'], ['computers', 'Computers'], ['builds', 'Builds']]
+let E = null  // editor state
+
+function blankSchool() {
+  return { brand: { appName: '', appNameAr: '', color: '#1f5ceb', school: { currency: 'LYD', language: 'ar', country_code: '218' }, modules: {}, notes: '' }, files: {}, logo: null, builds: [], licences: [] }
+}
+
+async function renderSchool(id, tab) {
+  const isNew = !id
+  if (!E || E.id !== id) {
+    const detail = isNew ? blankSchool() : await api(`/api/school?id=${encodeURIComponent(id)}`)
+    E = { id, isNew, detail, logo: detail.logo, logoName: null, logoChanged: false, csv: {}, dirty: false }
+  }
+  tab = tab || 'details'
+  const b = E.detail.brand
+  view.innerHTML = `
+    <div class="bar">
+      <span class="sw" style="width:38px;height:38px;border-radius:10px;background:${esc(b.color)}" id="swatchHead"></span>
+      <div class="grow"><h1>${isNew ? 'New school' : esc(b.appName)}</h1>
+        <p class="lead" style="margin:0">${isNew ? 'Fill in the details, then save.' : esc(b.school?.name ?? '')}</p></div>
+      <a class="btn ghost" href="#schools">All schools</a>
+    </div>
+    <div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${k === tab ? 'on' : ''}" ${isNew && k === 'builds' ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+    <div id="tabbody"></div>
+    <div class="sticky-save" ${tab === 'builds' ? 'hidden' : ''}><div class="bar"><button id="save">${isNew ? 'Save the school' : 'Save changes'}</button><span class="hint" id="saveNote" style="margin:0"></span></div></div>`
+  view.querySelectorAll('[data-tab]').forEach((t) => t.onclick = () => {
+    collect()
+    location.hash = `#${isNew ? 'new' : `school/${id}`}/${t.dataset.tab}`
+  })
+  $('#save')?.addEventListener('click', save)
+  ;({ details: tabDetails, look: tabLook, parts: tabParts, data: tabData, computers: tabComputers, builds: tabBuilds })[tab]()
+}
+
+const val = (sel) => $(sel)?.value?.trim() ?? undefined
+
+/** Reads the open tab's fields back into the editor state. */
+function collect() {
+  const b = E.detail.brand
+  const s = b.school ??= {}
+  if ($('#appName')) {
+    b.appName = val('#appName'); b.appNameAr = val('#appNameAr'); b.notes = val('#notes')
+    Object.assign(s, { name: val('#schoolName') || undefined, name_ar: val('#schoolNameAr') || undefined, phone: val('#phone') || undefined,
+      email: val('#email') || undefined, address: val('#address') || undefined, currency: val('#currency') || undefined,
+      language: val('#language'), country_code: val('#country') || undefined })
+  }
+  if ($('#colorText')) b.color = val('#colorText')
+  if ($('#modules')) b.modules = moduleState()
+  if ($('#ownerName')) { E.owner = { name: val('#ownerName'), pin: val('#ownerPin') } }
+  if ($('#lock')) {
+    b.license = $('#lock').checked ? { ...(b.license && b.license !== false ? b.license : {}) } : false
+    if (b.license !== false) {
+      const m = val('#machines').split(/\n+/).map((x) => x.trim()).filter(Boolean)
+      b.license.machines = m
+      b.license.expires = val('#advanceExpires') || undefined
+    }
+  }
+}
+
+async function save() {
+  collect()
+  const b = E.detail.brand
+  const body = {
+    isNew: E.isNew, id: E.id, appName: b.appName, appNameAr: b.appNameAr, color: b.color, school: b.school, modules: b.modules, notes: b.notes,
+    files: E.csv, owner: E.owner,
+    license: b.license === false ? false : true,
+    machines: b.license && b.license !== false ? b.license.machines ?? [] : [],
+    expires: b.license && b.license !== false ? b.license.expires : undefined,
+  }
+  if (E.logoChanged) { body.logo = E.logo; body.logoName = E.logoName }
+  try {
+    const detail = await api('/api/school', body)
+    const id = detail.brand.id
+    E = { id, isNew: false, detail, logo: detail.logo, logoName: null, logoChanged: false, csv: {}, dirty: false }
+    await refresh()
+    const tab = location.hash.split('/')[2] || 'details'
+    location.hash = `#school/${id}/${tab}`
+    renderRoute()
+    setTimeout(() => { if ($('#saveNote')) $('#saveNote').textContent = 'Saved.' }, 50)
+  } catch (e) { alertNote(e.message) }
+}
+
+function tabDetails() {
+  const b = E.detail.brand, s = b.school ?? {}
+  $('#tabbody').innerHTML = `
+    <div class="card"><h2>Names</h2><p class="hint">The program name goes on the window, the installer and the shortcut. <b>Never change it after the first build:</b> it is how the factory recognises the school.</p>
+      <div class="row"><div><label for="appName">Program name *</label><input id="appName" type="text" value="${esc(b.appName)}" placeholder="Al Fajr School System" ${E.isNew ? '' : 'readonly title="Fixed after the school is made"'}></div>
+        <div><label for="appNameAr">Program name in Arabic</label><input id="appNameAr" type="text" class="rtl" value="${esc(b.appNameAr)}" placeholder="نظام مدرسة الفجر"></div></div>
+      <div class="row"><div><label for="schoolName">School name</label><input id="schoolName" type="text" value="${esc(s.name)}" placeholder="Al Fajr School"></div>
+        <div><label for="schoolNameAr">School name in Arabic</label><input id="schoolNameAr" type="text" class="rtl" value="${esc(s.name_ar)}" placeholder="مدرسة الفجر"></div></div>
+    </div>
+    <div class="card"><h2>Contact and money</h2>
+      <div class="row"><div><label for="phone">Phone</label><input id="phone" type="text" value="${esc(s.phone)}" placeholder="+218 91 234 5678"></div>
+        <div><label for="email">Email</label><input id="email" type="text" value="${esc(s.email)}" placeholder="office@school.ly"></div></div>
+      <div class="row three"><div><label for="address">Address</label><input id="address" type="text" value="${esc(s.address)}" placeholder="Tripoli, Libya"></div>
+        <div><label for="currency">Currency</label><input id="currency" type="text" value="${esc(s.currency ?? 'LYD')}"></div>
+        <div><label for="country">Phone country code</label><input id="country" type="text" value="${esc(s.country_code ?? '218')}"></div></div>
+      <div class="row"><div><label for="language">Language it opens in</label>
+        <select id="language"><option value="ar" ${s.language !== 'en' ? 'selected' : ''}>العربية</option><option value="en" ${s.language === 'en' ? 'selected' : ''}>English</option></select></div><div></div></div>
+    </div>
+    <div class="card"><h2>A note for their staff</h2><p class="hint">Shown on the activation screen and the Help screen. Put your name and phone number here.</p>
+      <textarea id="notes" rows="2" placeholder="To activate or for help, call ...">${esc(b.notes)}</textarea></div>`
+}
+
+function tabLook() {
+  const b = E.detail.brand
+  $('#tabbody').innerHTML = `
+    <div class="card"><h2>Colour and logo</h2><p class="hint">One colour. Buttons, menus, charts and printed pages all come from it.</p>
+      <div class="colour"><input id="color" type="color" value="${esc(b.color)}" aria-label="Main colour">
+        <input id="colorText" type="text" value="${esc(b.color)}" style="max-width:130px;font-family:ui-monospace,monospace">
+        <label class="btn ghost" style="margin:0">Choose logo<input id="logo" type="file" accept="image/*" hidden></label>
+        ${E.logo ? '<button class="ghost small" id="noLogo">Remove logo</button>' : ''}</div>
+      <div class="swatches" id="swatches"></div><p class="hint" id="colorWarn" style="margin-top:8px"></p></div>
+    <div class="card"><h2>Preview</h2><div class="preview"><div class="top" id="pvTop"><span class="mark" id="mark"></span><span id="pvName"></span></div><div class="menu" id="pvMenu"></div></div></div>`
+  const sync = (v) => { if (!/^#[0-9a-fA-F]{6}$/.test(v)) return; $('#color').value = v; $('#colorText').value = v; b.color = v; paint() }
+  $('#color').oninput = () => sync($('#color').value)
+  $('#colorText').oninput = () => sync($('#colorText').value.trim())
+  $('#logo').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; E.logo = await toDataUrl(f); E.logoName = f.name; E.logoChanged = true; tabLook() }
+  $('#noLogo')?.addEventListener('click', () => { E.logo = null; E.logoChanged = true; tabLook() })
+  paint()
+}
+
+function initials(name) {
+  const w = String(name || '').trim().split(/\s+/).filter((x) => !/^(al|the|school|schools|system)$/i.test(x))
+  return (w.length ? w : String(name || 'S').split(/\s+/)).slice(0, 2).map((x) => [...x][0] ?? '').join('').toUpperCase() || 'S'
+}
+
+function paint() {
+  const b = E.detail.brand
+  let p
+  try { p = buildPalette(b.color) } catch { return }
+  const fg = foregroundFor(p[600])
+  $('#swatches').innerHTML = Object.values(p).map((v) => `<span style="background:${v}"></span>`).join('')
+  $('#colorWarn').textContent = p[600].toLowerCase() !== b.color.toLowerCase() ? `Buttons will use ${p[600]}, a little darker than ${b.color}, so white text on them stays readable.` : ''
+  $('#pvTop').style.background = p[600]; $('#pvTop').style.color = fg
+  $('#pvName').textContent = b.appName || 'School System'
+  $('#mark').innerHTML = E.logo ? `<img src="${E.logo}" alt="">` : esc(initials(b.school?.name || b.appName))
+  const items = [...ALWAYS, ...Object.keys(MODULE_LABEL).filter((m) => b.modules?.[m] !== false && m !== 'whatsapp').map((m) => MODULE_LABEL[m]), 'Settings', 'Help']
+  $('#pvMenu').innerHTML = items.map((x, i) => `<div class="${i ? '' : 'on'}" ${i ? '' : `style="background:${p[600]};color:${fg}"`}>${esc(x)}</div>`).join('')
+  $('#swatchHead').style.background = b.color
+}
 
 function moduleState() {
   const out = {}
   document.querySelectorAll('[data-module]').forEach((c) => { out[c.dataset.module] = c.checked })
-  // A module whose dependency is off cannot be on; show that rather than
-  // silently correcting it later.
-  for (const [name, needs] of Object.entries(NEEDS)) {
-    if (out[name] && needs.some((n) => !out[n])) out[name] = false
-  }
-  document.querySelectorAll('[data-module]').forEach((c) => {
-    const forced = out[c.dataset.module] === false && c.checked
-    c.closest('.mod').classList.toggle('off', !out[c.dataset.module])
-    c.closest('.mod').title = forced ? 'Turned off because Grades is off' : ''
-  })
+  for (const [n, needs] of Object.entries(NEEDS)) if (out[n] && needs.some((x) => !out[x])) out[n] = false
+  document.querySelectorAll('[data-module]').forEach((c) => c.closest('.mod').classList.toggle('off', !out[c.dataset.module]))
   return out
 }
 
-// --- colour --------------------------------------------------------------
-function applyColour(hex) {
-  let palette
-  try { palette = buildPalette(hex) } catch { return }
-  const fg = foregroundFor(palette[600])
-  document.documentElement.style.setProperty('--accent', palette[600])
-  document.documentElement.style.setProperty('--accent-fg', fg)
-  $('swatches').innerHTML = Object.entries(palette)
-    .map(([k, v]) => `<span style="background:${v}" title="${k} ${v}"></span>`).join('')
-  // The palette is darkened as far as it needs to be for white text to stay
-  // readable, so the buttons may not be the exact shade that was picked. Say
-  // so rather than letting it look like a mistake.
-  const shifted = palette[600].toLowerCase() !== hex.toLowerCase()
-  $('colorWarn').hidden = !shifted
-  $('colorWarn').textContent = shifted
-    ? `Buttons will use ${palette[600]}, a little darker than ${hex}, so white text on them stays readable.`
-    : ''
-  $('go').disabled = false
+function tabParts() {
+  const b = E.detail.brand
+  $('#tabbody').innerHTML = `
+    <div class="card"><h2>What this school gets</h2><p class="hint">A part that is off is not in the menu and is refused by the program, not merely hidden. Students, staff, attendance, classes and settings are always included. Online Exams needs Grades.</p>
+      <div class="modules" id="modules">${S.modules.map((m) => `
+        <label class="mod"><input type="checkbox" data-module="${m}" ${b.modules?.[m] === false ? '' : 'checked'}><span>${esc(MODULE_LABEL[m] ?? m)}</span></label>`).join('')}</div></div>`
+  $('#modules').onchange = () => moduleState()
+  moduleState()
 }
 
-function syncColour(from) {
-  const v = from.value.trim()
-  if (!/^#[0-9a-fA-F]{6}$/.test(v)) return
-  $('color').value = v; $('colorText').value = v
-  applyColour(v)
-}
-$('color').addEventListener('input', () => syncColour($('color')))
-$('colorText').addEventListener('input', () => syncColour($('colorText')))
-
-// --- preview -------------------------------------------------------------
-function initials(name) {
-  const words = String(name || '').trim().split(/\s+/)
-    .filter((w) => !/^(al|the|school|schools|system)$/i.test(w))
-  const pick = (words.length ? words : String(name || 'S').trim().split(/\s+/)).slice(0, 2)
-  return pick.map((w) => [...w][0] ?? '').join('').toUpperCase() || 'S'
-}
-function refresh() {
-  const name = $('appName').value || 'School System'
-  $('previewName').textContent = name
-  $('mark').innerHTML = logoDataUrl ? `<img src="${logoDataUrl}" alt="">` : initials($('schoolName').value || name)
-  const on = moduleState()
-  const items = [...ALWAYS]
-  for (const m of mods.modules) if (on[m] && MODULE_LABEL[m] && m !== 'whatsapp') items.push(MODULE_LABEL[m])
-  items.push('Settings', 'Help')
-  $('menu').innerHTML = items.map((x, i) => `<div class="${i === 0 ? 'on' : ''}">${x}</div>`).join('')
-}
-document.addEventListener('input', refresh)
-document.addEventListener('change', refresh)
-
-// --- files ---------------------------------------------------------------
-const toDataUrl = (file) => new Promise((ok, no) => {
-  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file)
-})
-$('logo').addEventListener('change', async (e) => {
-  const f = e.target.files[0]
-  if (!f) { logoDataUrl = null; $('logoName').textContent = 'optional'; return refresh() }
-  logoDataUrl = await toDataUrl(f); logoFileName = f.name
-  $('logoName').textContent = f.name
-  refresh()
-})
-document.querySelectorAll('[data-kind]').forEach((input) => {
-  input.addEventListener('change', async (e) => {
-    const f = e.target.files[0]
-    const label = input.parentElement.querySelector('.name')
-    if (!f) { delete csv[input.dataset.kind]; label.textContent = ''; return }
-    csv[input.dataset.kind] = await toDataUrl(f)
-    const rows = Math.max(0, (atob(csv[input.dataset.kind].split(',').pop()).split('\n').filter((l) => l.trim()).length) - 1)
-    label.textContent = `${f.name} · about ${rows} rows`
+function tabData() {
+  const d = E.detail
+  const owner = d.brand.data?.owner ?? {}
+  const kinds = [['classes', 'Classes'], ['subjects', 'Subjects'], ['students', 'Students'], ['staff', 'Staff']]
+  $('#tabbody').innerHTML = `
+    <div class="card"><h2>Their spreadsheets</h2><p class="hint">CSV files (in Excel: Save As → CSV UTF-8). Column names are matched loosely, in English or Arabic. The examples in the factory's <code>clients/example</code> folder show the columns.</p>
+      ${kinds.map(([k, l]) => `<div class="file"><b>${l}</b><div class="bar"><input type="file" accept=".csv,text/csv" data-kind="${k}"><span class="name" id="n-${k}">${E.csv[k] ? 'new file chosen' : d.files[k] ? `${d.files[k].rows} rows saved` : 'none'}</span></div></div>`).join('')}
+    </div>
+    <div class="card"><h2>Who signs in first</h2><p class="hint">The school's owner account. Tell them the PIN, and ask them to change it.</p>
+      <div class="row"><div><label for="ownerName">Name</label><input id="ownerName" type="text" value="${esc(E.owner?.name ?? owner.name ?? '')}" placeholder="School Owner"></div>
+        <div><label for="ownerPin">PIN</label><input id="ownerPin" type="text" inputmode="numeric" maxlength="8" value="${esc(E.owner?.pin ?? owner.pin ?? '')}" placeholder="0000"></div></div></div>
+    <div class="card"><h2>School data file</h2><p class="hint">A build on GitHub never carries the children's data. Instead the factory makes a signed data file: copy it to the USB stick with the installer, and the school's program finds it on first start and fills itself in. (A build on this computer puts the data inside the installer as well.)</p>
+      <button id="makeData" ${E.isNew ? 'disabled' : ''}>Make the data file</button> <span class="hint" id="dataNote"></span></div>`
+  document.querySelectorAll('[data-kind]').forEach((inp) => inp.onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return
+    E.csv[inp.dataset.kind] = await toDataUrl(f)
+    $(`#n-${inp.dataset.kind}`).textContent = `${f.name} — save to keep it`
   })
-})
-
-// --- earlier schools -----------------------------------------------------
-const { brands } = await (await fetch('/api/brands')).json()
-$('existing').innerHTML = '<option value="">—</option>' +
-  brands.map((b) => `<option value="${b.file}">${b.appName}</option>`).join('')
-$('existing').addEventListener('change', async (e) => {
-  if (!e.target.value) return
-  const b = await (await fetch('/api/brand?file=' + encodeURIComponent(e.target.value))).json()
-  $('appName').value = b.appName ?? ''; $('appNameAr').value = b.appNameAr ?? ''
-  $('schoolName').value = b.school?.name ?? ''; $('schoolNameAr').value = b.school?.name_ar ?? ''
-  $('phone').value = b.school?.phone ?? ''; $('email').value = b.school?.email ?? ''
-  $('address').value = b.school?.address ?? ''; $('currency').value = b.school?.currency ?? 'LYD'
-  $('country').value = b.school?.country_code ?? '218'; $('language').value = b.school?.language ?? 'ar'
-  $('notes').value = b.notes ?? ''
-  $('colorText').value = b.color ?? '#1f5ceb'; syncColour($('colorText'))
-  document.querySelectorAll('[data-module]').forEach((c) => {
-    c.checked = b.modules ? b.modules[c.dataset.module] !== false : true
-  })
-  $('lock').checked = b.license !== false
-  $('machines').value = (b.license?.machines ?? []).join('\n')
-  syncLock()
-  refresh()
-})
-
-// --- locking ----------------------------------------------------------------
-function syncLock() { $('machinesRow').style.display = $('lock').checked ? '' : 'none' }
-$('lock').addEventListener('change', syncLock)
-
-// --- activating a computer --------------------------------------------------
-async function loadActivatable() {
-  const { brands } = await (await fetch('/api/brands')).json()
-  const keep = $('actBrand').value
-  $('actBrand').innerHTML = '<option value="">—</option>' + brands
-    .filter((b) => b.locked)
-    .map((b) => `<option value="${b.file}">${b.appName}</option>`).join('')
-  $('actBrand').value = keep
-}
-await loadActivatable()
-
-const keyInfo = await (await fetch('/api/license/key')).json()
-$('keyInfo').innerHTML = `Signing key <code>${keyInfo.fingerprint}</code> in <code>${keyInfo.folder}</code>.` +
-  ' <b>Keep a copy of that folder somewhere safe.</b> Without it you cannot activate new computers for the schools you have delivered.'
-
-let lastKey = null
-$('actGo').addEventListener('click', async () => {
-  $('actError').hidden = true; $('actResult').hidden = true
-  const res = await fetch('/api/license', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ brand: $('actBrand').value, machines: $('actCode').value }),
-  })
-  const out = await res.json()
-  if (!res.ok) { $('actError').textContent = out.error; $('actError').hidden = false; return }
-  lastKey = out
-  $('actKey').value = out.text
-  $('actResult').hidden = false
-})
-$('actCopy').addEventListener('click', async () => {
-  $('actKey').select()
-  try { await navigator.clipboard.writeText($('actKey').value) } catch { document.execCommand('copy') }
-  $('actCopy').textContent = 'Copied'
-  setTimeout(() => { $('actCopy').textContent = 'Copy' }, 2000)
-})
-$('actSave').addEventListener('click', () => {
-  if (!lastKey) return
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([lastKey.text + '\n'], { type: 'text/plain' }))
-  a.download = lastKey.fileName.replace(/[<>:"/\\|?*]/g, '')
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-})
-
-// --- build ---------------------------------------------------------------
-$('go').addEventListener('click', async () => {
-  if (!$('appName').value.trim()) { $('appName').focus(); return }
-  const body = {
-    appName: $('appName').value.trim(),
-    appNameAr: $('appNameAr').value.trim(),
-    color: $('colorText').value.trim(),
-    logo: logoDataUrl, logoName: logoFileName,
-    modules: moduleState(),
-    notes: $('notes').value.trim(),
-    target: $('target').value,
-    school: {
-      name: $('schoolName').value.trim() || undefined,
-      name_ar: $('schoolNameAr').value.trim() || undefined,
-      phone: $('phone').value.trim() || undefined,
-      email: $('email').value.trim() || undefined,
-      address: $('address').value.trim() || undefined,
-      currency: $('currency').value.trim() || undefined,
-      country_code: $('country').value.trim() || undefined,
-      language: $('language').value,
-    },
-    files: csv,
-    license: $('lock').checked,
-    machines: $('lock').checked ? $('machines').value : '',
-    owner: ($('ownerName').value.trim() || $('ownerPin').value.trim())
-      ? { name: $('ownerName').value.trim() || 'School Owner', username: 'owner', pin: $('ownerPin').value.trim() || '0000' }
-      : undefined,
+  $('#makeData').onclick = async () => {
+    if (Object.keys(E.csv).length) return alertNote('Save the school first (the new spreadsheets), then make the data file.')
+    try {
+      const r = await api('/api/datafile', { id: E.id })
+      $('#dataNote').innerHTML = `Made: <code>${esc(r.file)}</code> (${r.students} students, ${r.staff} staff). <button class="ghost small" onclick="openFolder(${esc(JSON.stringify(r.file.replace(/[\\/][^\\/]*$/, '')))})">Open folder</button>`
+    } catch (e) { alertNote(e.message) }
   }
+}
 
-  const log = $('log')
-  log.style.display = 'block'; log.textContent = ''
-  $('go').disabled = true; $('status').textContent = 'Working… this takes a few minutes.'
+function tabComputers() {
+  const b = E.detail.brand
+  const lic = b.license === false ? false : (b.license ?? {})
+  $('#tabbody').innerHTML = `
+    <div class="card"><h2>Keep it on their computers</h2>
+      <label class="mod" style="max-width:520px"><input type="checkbox" id="lock" ${lic === false ? '' : 'checked'}><span>Lock this copy to the school's computers (recommended)</span></label>
+      <p class="hint" style="margin-top:10px">A locked copy opens only on computers you activate. Untick only for a demo to show a school that has not bought yet.</p></div>
+    <div class="card" id="advance" ${lic === false ? 'hidden' : ''}><h2>Computers you already know (optional)</h2>
+      <p class="hint">Paste activation codes (SSA1…) from those computers, one per line, and they open straight away with no activation step. Short codes read over the phone also work, but lock less strongly.</p>
+      <textarea id="machines" class="code" rows="3" placeholder="SSA1.eyJ2Ijox…">${esc((lic && lic.machines || []).join('\n'))}</textarea>
+      <div class="row" style="margin-top:10px"><div><label for="advanceExpires">Valid until (optional)</label><input id="advanceExpires" type="date" value="${esc(lic && lic.expires || '')}"></div><div></div></div></div>
+    <div class="card"><h2>Licences issued</h2>${E.detail.licences.length ? `<div class="tablewrap"><table><tr><th>When</th><th>Computers</th><th>Lock</th><th>Until</th></tr>
+      ${E.detail.licences.map((l) => `<tr><td>${esc(when(l.issuedAt))}</td><td>${l.computers.map((c) => `<code>${esc(c)}</code>`).join(' ')}</td><td>${l.strong ? '<span class="pill ok">4 readings</span>' : '<span class="pill warn">short code</span>'}</td><td>${esc(l.expires ?? 'no end')}</td></tr>`).join('')}</table></div>`
+      : '<p class="hint">None yet. Activate a computer from the Licences page.</p>'}</div>`
+  $('#lock').onchange = () => { $('#advance').hidden = !$('#lock').checked }
+}
 
+let logTimer = null
+function tabBuilds() {
+  const d = E.detail
+  const gh = S.github.repo && S.github.hasToken
+  const running = d.builds.find((x) => x.status === 'running')
+  $('#tabbody').innerHTML = `
+    <div class="card"><h2>Build the installer</h2>
+      <p class="hint">The next version is made each time. Finished files go to <code>${esc(d.output)}</code>.</p>
+      <div class="row"><div><label for="where">Where</label><select id="where">
+          <option value="cloud" ${gh ? '' : 'disabled'}>On GitHub${gh ? '' : ' (connect it in Settings)'}</option>
+          <option value="local" ${S.tools ? '' : 'disabled'}>On this computer${S.tools ? '' : ' (install build tools in Settings)'}</option></select></div>
+        <div><label for="target">Package</label><select id="target">
+          <option value="win">Windows installer</option><option value="linux">Linux (on this computer only)</option><option value="dir">Quick test folder (on this computer only)</option></select></div></div>
+      <div class="row one"><div><label for="notes2">What's new (shown when the school updates)</label><textarea id="notes2" rows="2" placeholder="Faster attendance. New report card."></textarea></div></div>
+      <div class="bar"><button id="go" ${running || (!gh && !S.tools) ? 'disabled' : ''}>${running ? 'Building…' : 'Build'}</button>
+        <span class="hint" style="margin:0">${gh ? 'GitHub takes about 10–15 minutes.' : ''}</span></div>
+      <pre class="log" id="log" ${running ? '' : 'hidden'}></pre></div>
+    <div class="card"><h2>Builds</h2>${d.builds.length ? `<div class="tablewrap"><table><tr><th>Version</th><th>Where</th><th>Status</th><th>Started</th><th></th></tr>
+      ${d.builds.map((x) => `<tr><td><b>${esc(x.version)}</b></td><td>${x.where === 'cloud' ? 'GitHub' : 'This computer'}</td>
+        <td>${x.status === 'done' ? '<span class="pill ok">ready</span>' : x.status === 'running' ? '<span class="pill warn">building</span>' : `<span class="pill bad">failed</span><br><span class="hint">${esc(x.message ?? '')}</span>`}</td>
+        <td>${esc(when(x.started))}</td>
+        <td>${x.folder ? `<button class="ghost small" onclick="openFolder(${esc(JSON.stringify(x.folder))})">Open folder</button>` : ''} ${x.runUrl ? `<a href="${esc(x.runUrl)}" target="_blank">GitHub ↗</a>` : ''}</td></tr>`).join('')}</table></div>`
+      : '<p class="hint">No builds yet.</p>'}</div>`
+  const where = $('#where')
+  if (!gh && S.tools) where.value = 'local'
+  const sync = () => { const cloud = where.value === 'cloud'; [...$('#target').options].forEach((o) => { o.disabled = cloud && o.value !== 'win' }); if (cloud) $('#target').value = 'win' }
+  where.onchange = sync; sync()
+  $('#go').onclick = async () => {
+    try {
+      const build = await api('/api/build', { id: E.id, where: where.value, target: $('#target').value, notes: $('#notes2').value })
+      follow(build.id)
+      $('#go').disabled = true; $('#go').textContent = 'Building…'
+    } catch (e) { alertNote(e.message) }
+  }
+  if (running) follow(running.id)
+}
+
+function follow(buildId) {
+  clearInterval(logTimer)
+  const log = $('#log'); log.hidden = false; log.textContent = ''
+  let from = 0, ticks = 0
+  logTimer = setInterval(async () => {
+    if (!$('#log')) return clearInterval(logTimer)
+    const r = await api(`/api/build/log?id=${buildId}&from=${from}`).catch(() => null)
+    if (r) { from = r.next; if (r.lines.length) { log.textContent += r.lines.join('\n') + '\n'; log.scrollTop = log.scrollHeight } }
+    if (++ticks % 3 === 0) {
+      const d = await api(`/api/school?id=${encodeURIComponent(E.id)}`).catch(() => null)
+      const b = d?.builds.find((x) => x.id === buildId)
+      if (b && b.status !== 'running') {
+        clearInterval(logTimer)
+        E.detail = d; await refresh()
+        alertNote(b.status === 'done' ? `${b.version} is ready in Downloads → School Factory.` : b.message || 'The build failed.', b.status === 'done' ? 'ok' : 'bad')
+        const keep = log.textContent
+        tabBuilds(); $('#log').hidden = false; $('#log').textContent = keep
+      }
+    }
+  }, 2000)
+}
+
+/* ====================================================== Licences */
+let L = { text: '', found: null, result: null }
+function renderLicences() {
+  const k = S.key
+  view.innerHTML = `
+    <h1>Licences</h1><p class="lead">Activate a school's computer: open the activation file it saved (or paste its code), then give the school the licence file.</p>
+    ${!k.exists ? `<div class="card"><h2>Make your signing key first</h2><p class="hint">Made once. A password is optional but recommended: without it, anyone with a copy of the key folder could make licences.</p>
+        <div class="row"><div><label for="newPw">Password (optional, 6+ characters)</label><input id="newPw" type="password" autocomplete="new-password"></div><div></div></div>
+        <button id="makeKey">Make the signing key</button></div>`
+    : k.protected && !k.unlocked ? `<div class="card"><h2>Unlock your signing key</h2><p class="hint">Enter its password. The factory remembers it until you close it.</p>
+        <div class="bar"><input id="pw" type="password" style="max-width:280px" autocomplete="current-password"><button id="unlock">Unlock</button></div></div>` : ''}
+    <div class="card" ${!k.exists || (k.protected && !k.unlocked) ? 'hidden' : ''}><h2>Activate a computer</h2>
+      <div class="bar" style="margin-bottom:10px"><label class="btn ghost" style="margin:0">Open activation file<input id="actFile" type="file" accept=".schoolactivation,.txt" hidden></label><span class="hint" style="margin:0">or paste the code they sent:</span></div>
+      <textarea id="actText" class="code" rows="3" placeholder="SSA1.eyJ2Ijox…">${esc(L.text)}</textarea>
+      <div id="identified"></div>
+      <div id="licResult"></div></div>
+    <div class="card" ${k.exists ? '' : 'hidden'}><h2>Your signing key</h2>
+      <p class="hint">Fingerprint <code>${esc(k.fingerprint)}</code> in <code>${esc(k.folder)}</code>. ${S.keysBackedUpAt ? `Last backup ${esc(when(S.keysBackedUpAt))}.` : '<b style="color:var(--warn)">Not backed up yet.</b>'}</p>
+      <div class="bar"><button id="backup" class="${S.keysBackedUpAt ? 'ghost' : ''}">Save a backup</button><button class="ghost" onclick="openFolder(${esc(JSON.stringify(k.folder))})">Open key folder</button></div>
+      <p class="hint" style="margin-top:10px">The backup goes to Downloads → School Factory → Key backups. Copy that folder to a USB stick you keep at home, then delete it from the laptop.</p>
+      <div class="row" style="margin-top:14px" ${k.unlocked ? '' : 'hidden'}><div><label for="setPw">${k.protected ? 'Change the password' : 'Put a password on the key'}</label><input id="setPw" type="password" autocomplete="new-password" placeholder="6 or more characters"></div>
+        <div style="align-self:end"><button class="ghost" id="protect">${k.protected ? 'Change password' : 'Set password'}</button></div></div>
+      ${k.protected ? '' : '<p class="hint"><b>Write the password down</b> somewhere safe when you set it: without it the key cannot be used.</p>'}</div>`
+
+  $('#makeKey')?.addEventListener('click', async () => { try { await api('/api/key/create', { password: $('#newPw').value }); await refresh(); renderLicences() } catch (e) { alertNote(e.message) } })
+  $('#unlock')?.addEventListener('click', async () => { try { await api('/api/key/unlock', { password: $('#pw').value }); await refresh(); renderLicences() } catch (e) { alertNote(e.message) } })
+  $('#pw')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#unlock').click() })
+  $('#protect')?.addEventListener('click', async () => { try { await api('/api/key/protect', { password: $('#setPw').value }); await refresh(); renderLicences(); alertNote('Password set. Write it down somewhere safe.', 'ok') } catch (e) { alertNote(e.message) } })
+  $('#backup')?.addEventListener('click', async () => { try { const r = await api('/api/key/backup', {}); await refresh(); renderLicences(); alertNote(`Backup saved to ${r.folder}. Copy it to a USB stick you keep at home.`, 'ok') } catch (e) { alertNote(e.message) } })
+  if (!$('#actText')) return
+  const identify = async () => {
+    L.text = $('#actText').value
+    $('#licResult').innerHTML = ''
+    if (!L.text.trim()) { $('#identified').innerHTML = ''; return }
+    try { L.found = await api('/api/license/identify', { text: L.text }); showIdentified() }
+    catch (e) { $('#identified').innerHTML = `<div class="note bad">${esc(e.message)}</div>` }
+  }
+  $('#actText').oninput = () => { clearTimeout(L.t); L.t = setTimeout(identify, 300) }
+  $('#actFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; $('#actText').value = await toText(f); identify() }
+  if (L.text) identify()
+}
+
+function showIdentified() {
+  const f = L.found
+  const locked = S.schools.filter((s) => s.locked)
+  $('#identified').innerHTML = `
+    ${f.kind === 'activation'
+      ? `<div class="note ok">From <b>${esc(f.school.appName)}</b>, computer <code>${esc(f.code)}</code>. This locks to four hardware readings.</div>`
+      : `<div class="note warn">Short code${f.codes.length > 1 ? 's' : ''} ${f.codes.map((c) => `<code>${esc(c)}</code>`).join(' ')}: this locks only to the Windows installation. An activation file is stronger. Which school?</div>
+         <select id="licSchool" style="max-width:360px">${locked.map((s) => `<option value="${esc(s.id)}">${esc(s.appName)}</option>`).join('')}</select>`}
+    <div class="row" style="margin-top:12px"><div><label for="expires">Valid until (optional)</label><input id="expires" type="date"></div><div><label for="licNote">Note for your records (optional)</label><input id="licNote" type="text" placeholder="Office PC"></div></div>
+    <button id="makeLic">Make the licence</button>`
+  $('#makeLic').onclick = async () => {
+    try {
+      const id = f.kind === 'activation' ? f.school.id : $('#licSchool').value
+      const r = await api('/api/license', { id, text: L.text, expires: $('#expires').value || null, note: $('#licNote').value })
+      await refresh()
+      $('#licResult').innerHTML = `
+        <div class="note ok">Licence made for ${r.computers.map((c) => `<code>${esc(c)}</code>`).join(' ')}${r.expires ? `, valid until ${esc(r.expires)}` : ''}.</div>
+        <p class="hint">Saved as <code>${esc(r.file)}</code>. Copy that file to the school's USB stick: their screen finds it and activates with one press. Or copy the text below into WhatsApp.</p>
+        <textarea class="code" rows="4" readonly id="licText">${esc(r.text)}</textarea>
+        <div class="bar" style="margin-top:8px"><button class="ghost" id="copyLic">Copy</button><button class="ghost" onclick="openFolder(${esc(JSON.stringify(r.folder))})">Open folder</button></div>`
+      $('#copyLic').onclick = async () => { try { await navigator.clipboard.writeText(r.text) } catch { $('#licText').select(); document.execCommand('copy') } $('#copyLic').textContent = 'Copied' }
+    } catch (e) { alertNote(e.message) }
+  }
+}
+
+/* ====================================================== Settings */
+function renderSettings() {
+  const g = S.github
+  view.innerHTML = `
+    <h1>Settings</h1><p class="lead">How builds are made, and where finished files go.</p>
+    <div class="card"><h2>Build on GitHub (recommended)</h2>
+      <p class="hint">GitHub builds the Windows installer on its own computers, so this laptop needs no build tools. Use your private copy of the School System repository.</p>
+      <ol class="hint" style="padding-inline-start:20px"><li>On github.com: Settings → Developer settings → Fine-grained tokens → Generate new token.</li>
+        <li>Repository access: only your School System repository. Permissions: <b>Contents</b> and <b>Actions</b> set to Read and write.</li>
+        <li>Paste it below and press Test. The token is kept encrypted with your Windows account on this computer.</li></ol>
+      <div class="row"><div><label for="repo">Repository</label><input id="repo" type="text" value="${esc(g.repo)}" placeholder="your-name/school-system"></div>
+        <div><label for="branch">Branch</label><input id="branch" type="text" value="${esc(g.branch)}" placeholder="main"></div></div>
+      <div class="row one"><div><label for="token">Token ${g.hasToken ? '(saved — paste a new one only to replace it)' : ''}</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></div></div>
+      <div class="bar"><button id="saveGh">Save</button><button class="ghost" id="testGh" ${g.repo && g.hasToken ? '' : 'disabled'}>Test connection</button>
+        ${g.okAt ? '<span class="pill ok">connected</span>' : ''}</div><div id="ghNote"></div></div>
+    <div class="card"><h2>Build on this computer</h2>
+      <p class="hint">Needs the build tools (about 400 MB, downloaded once). On Windows 11, Smart App Control must be off for them to run.</p>
+      <div class="bar">${S.tools ? '<span class="pill ok">installed</span>' : '<button id="tools">Install build tools</button>'}</div><pre class="log" id="toolsLog" hidden></pre></div>
+    <div class="card"><h2>Finished files</h2><p class="hint">Installers, update files, data files and licences go to <code>${esc(S.output)}</code>.</p>
+      <button class="ghost" onclick="openFolder(${esc(JSON.stringify(S.output))})">Open folder</button></div>`
+  $('#saveGh').onclick = async () => {
+    try { await api('/api/github', { repo: $('#repo').value, branch: $('#branch').value, token: $('#token').value }); await refresh(); renderSettings(); alertNote('Saved. Now press Test connection.', 'ok') }
+    catch (e) { alertNote(e.message) }
+  }
+  $('#testGh').onclick = async () => {
+    $('#ghNote').innerHTML = '<p class="hint">Checking…</p>'
+    try {
+      const r = await api('/api/github/test', {})
+      await refresh()
+      $('#ghNote').innerHTML = `<div class="note ok">Connected. ${r.private ? 'The repository is private.' : ''}</div>${r.warning ? `<div class="note warn">${esc(r.warning)}</div>` : ''}${r.branchWarning ? `<div class="note warn">${esc(r.branchWarning)}</div>` : ''}`
+    } catch (e) { $('#ghNote').innerHTML = `<div class="note bad">${esc(e.message)}</div>` }
+  }
+  $('#tools')?.addEventListener('click', async () => {
+    const { id } = await api('/api/tools/install', {})
+    const log = $('#toolsLog'); log.hidden = false; $('#tools').disabled = true
+    let from = 0
+    const t = setInterval(async () => {
+      const r = await api(`/api/build/log?id=${id}&from=${from}`).catch(() => null)
+      if (!r) return
+      from = r.next; if (r.lines.length) { log.textContent += r.lines.join('\n') + '\n'; log.scrollTop = log.scrollHeight }
+      if (r.done) { clearInterval(t); await refresh(); if (r.ok) renderSettings() }
+    }, 1500)
+  })
+}
+
+/* ====================================================== Routing */
+async function renderRoute() {
+  clearInterval(logTimer)
+  const [page, id, tab] = (location.hash.slice(1) || 'start').split('/')
+  document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === (page === 'school' || page === 'new' ? 'schools' : page)))
+  if (page !== 'school' && page !== 'new') E = null
   try {
-    const res = await fetch('/api/build', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    })
-    if (!res.ok) throw new Error((await res.json()).error ?? 'The build could not be started')
-    const reader = res.body.getReader()
-    const dec = new TextDecoder()
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      log.textContent += dec.decode(value, { stream: true })
-      log.scrollTop = log.scrollHeight
-    }
-    if (log.textContent.includes('__DONE__')) void loadActivatable()
-    if (log.textContent.includes('__DONE__')) {
-      const where = log.textContent.split('__DONE__')[1].trim().split('\n')[0]
-      $('status').innerHTML = `<b style="color:#059669">Ready.</b> Look in <code>${where}</code>`
-    } else {
-      $('status').innerHTML = '<b style="color:#b91c1c">It did not finish.</b> The reason is at the end of the log.'
-    }
+    if (page === 'schools') renderSchools()
+    else if (page === 'new') { if (E && !E.isNew) E = null; await renderSchool(null, id) }
+    else if (page === 'school') await renderSchool(decodeURIComponent(id), tab)
+    else if (page === 'licences') renderLicences()
+    else if (page === 'settings') renderSettings()
+    else renderStart()
   } catch (e) {
-    $('status').textContent = e.message
-  } finally {
-    $('go').disabled = false
+    view.innerHTML = `<div class="note bad">${esc(e.message)}</div>`
   }
-})
-
-applyColour('#1f5ceb')
-refresh()
+}
+addEventListener('hashchange', renderRoute)
+await refresh()
+renderRoute()
 </script>
 </body>
 </html>

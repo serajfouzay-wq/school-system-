@@ -38,6 +38,12 @@ let unlocked = null
  * to show a prospective school, say). The plain default build is the
  * developer's own and is never locked.
  */
+/** The public key as PEM: what the factory commits with a school for a build on GitHub. */
+export function publicKeyPem() {
+  ensureKeys()
+  return fs.readFileSync(PUBLIC, 'utf8')
+}
+
 export function isLocked(brand) {
   return brand.id !== 'default' && brand.license !== false
 }
@@ -53,6 +59,11 @@ const README = 'These two files let you activate your clients\' copies of the Sc
 /** Makes the key pair if there is none yet. Returns true if it was just made. */
 export function ensureKeys(passphrase) {
   if (fs.existsSync(PRIVATE) && fs.existsSync(PUBLIC)) return false
+  if (process.env.CI || process.env.SCHOOL_LICENSE_PUBLIC_KEY_FILE) {
+    // A build on GitHub carries the factory's public key in with the school's
+    // files. A key pair made there would lock the school to a key nobody has.
+    throw new Error('No signing key here, and a build server must never make one. Commit the factory\'s public key with the school.')
+  }
   if (fs.existsSync(PRIVATE) !== fs.existsSync(PUBLIC)) {
     // Half a pair is a copy gone wrong. Making a new pair here would quietly
     // orphan every build already delivered, so stop and say so instead.
@@ -133,6 +144,8 @@ export function backupKeys(dest) {
 
 /** The public key as base64 DER, which is what a build carries. */
 export function publicKeyForBuild() {
+  const given = process.env.SCHOOL_LICENSE_PUBLIC_KEY_FILE
+  if (given) return crypto.createPublicKey(fs.readFileSync(given)).export({ type: 'spki', format: 'der' }).toString('base64')
   ensureKeys()
   return crypto.createPublicKey(fs.readFileSync(PUBLIC)).export({ type: 'spki', format: 'der' }).toString('base64')
 }

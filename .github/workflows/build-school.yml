@@ -1,0 +1,95 @@
+# Builds one school's Windows installer. Started by the School Factory
+# (Builds → Build on GitHub) after it commits clients/<id>/, and followed by it
+# until the installer can be downloaded. It can also be run by hand from the
+# Actions tab for any school already committed.
+#
+# Nothing secret is needed or used: the school's settings, its logo and the
+# factory's PUBLIC key are in clients/<id>/. The factory signs licences and
+# update files on its own computer. No spreadsheets come here.
+#
+# Must be on the repository's default branch for the factory to start it.
+name: Build school
+
+run-name: Build ${{ inputs.client }} ${{ inputs.version }} · ${{ inputs.build_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      client:
+        description: School id (folder under clients/)
+        required: true
+        type: string
+      build_id:
+        description: Build id from the factory (names the run and the download)
+        required: true
+        type: string
+      version:
+        description: Version of this build, like 1.0.3
+        required: true
+        type: string
+      notes:
+        description: Release notes (kept by the factory)
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-school-${{ inputs.client }}
+  cancel-in-progress: false
+
+jobs:
+  installer:
+    name: Windows installer (${{ inputs.client }})
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # Inputs reach scripts only through the environment, never pasted into
+      # shell code.
+      CLIENT: ${{ inputs.client }}
+      BUILD_ID: ${{ inputs.build_id }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Check the inputs
+        shell: bash
+        run: |
+          [[ "$CLIENT" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ && ${#CLIENT} -le 60 ]] || { echo "::error::invalid school id"; exit 1; }
+          [[ "$BUILD_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || { echo "::error::invalid build id"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,9}$ ]] || { echo "::error::invalid version"; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Install scripts are off (.npmrc); setup fetches Electron and the
+      # Electron build of the database driver instead of compiling it.
+      - name: Install
+        run: |
+          npm ci
+          npm run setup
+
+      - name: Prepare the school
+        shell: bash
+        run: node scripts/ci-prepare.mjs "$CLIENT"
+
+      - name: Build
+        shell: bash
+        run: node scripts/build-school.mjs "brands/$CLIENT.json" --win "--version=$VERSION" --out=release/out
+
+      - name: Check the installer
+        shell: bash
+        run: |
+          ls release/out/*.exe
+          node -e "const b=require('fs').readFileSync('release/out/win-unpacked/resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node');if(b.toString('latin1',0,2)!=='MZ'){console.error('::error::the database driver is not a Windows DLL');process.exit(1)}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: school-${{ inputs.build_id }}
+          path: release/out/*.exe
+          retention-days: 2
+          if-no-files-found: error

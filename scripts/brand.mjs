@@ -108,7 +108,7 @@ if (!file) {
 const { brand } = loadBrand(file)
 const { palette, fg } = writeCss(brand)
 const locked = isLocked(brand)
-const madeKeys = locked && ensureKeys()
+const madeKeys = locked && !process.env.SCHOOL_LICENSE_PUBLIC_KEY_FILE && ensureKeys()
 writeTs(brand, palette, fg, locked ? publicKeyForBuild() : null)
 
 const ratio = contrast(palette[600], fg)

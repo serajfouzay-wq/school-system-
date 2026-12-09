@@ -1,12 +1,12 @@
 /**
- * The workshop: a small page for making a school's copy of the system.
+ * The School Factory: makes each school's copy of the system, activates their
+ * computers, and keeps a record of both.
  *
- * Runs on this machine only, opens in a browser, and does what editing a brand
- * file by hand used to do — name, colour, logo, which parts are included, and
- * the school's own spreadsheets — then runs the build and hands back the
- * finished package.
+ * Runs on this computer only (127.0.0.1) and opens in a browser. It needs
+ * nothing but Node: builds can run on GitHub, and the build tools for building
+ * here are installed only when asked for.
  *
- *   npm run builder
+ *   node scripts/builder/server.mjs [--open]
  */
 import http from 'node:http'
 import fs from 'node:fs'
@@ -14,26 +14,30 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { MODULE_NAMES } from '../../shared/modules.mjs'
-import { makeLicense, keyFingerprint, ensureKeys, isLocked, KEYS_DIR } from '../license-keys.mjs'
-import { parseMachineCodes } from '../../shared/license.mjs'
+import { parseActivation, parseComputerList, LICENSE_EXT } from '../../shared/license.mjs'
+import * as keys from '../license-keys.mjs'
+import * as store from '../factory/store.mjs'
+import * as builds from '../factory/builds.mjs'
+import * as github from '../factory/github.mjs'
+import { protect as protectSecret } from '../factory/secrets.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const ROOT = path.join(HERE, '..', '..')
+const ROOT = store.ROOT
 const PORT = Number(process.env.PORT) || 4321
-// Started by double-clicking on Windows: open the page, and the folder with the
-// finished installer, instead of leaving someone to find them.
+// Started by double-clicking on Windows: open the page, and folders the person
+// asks to see, instead of leaving them to find them.
 const OPEN = process.argv.includes('--open')
 
 /** Shows a web address or a folder the way the desktop would. */
-function reveal(target) {
-  if (!OPEN) return
+function reveal(target, always = false) {
+  if (!OPEN && !always) return
   const [cmd, args] =
     process.platform === 'win32' ? ['explorer.exe', [target]]
     : process.platform === 'darwin' ? ['open', [target]]
     : ['xdg-open', [target]]
   try {
     spawn(cmd, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref()
-  } catch { /* the address is printed in the window anyway */ }
+  } catch { /* the path is shown on the page anyway */ }
 }
 
 const send = (res, code, body, type = 'application/json') => {
@@ -52,164 +56,191 @@ const readBody = (req) =>
     req.on('error', reject)
   })
 
-/** A folder name safe on every platform. */
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'school'
+/** The signing key's password, once given, for builds started from here. */
+let keyPassphrase = null
 
-/** Writes everything the build needs, and returns the brand file's path. */
-function stage(form) {
-  const id = slug(form.id || form.appName)
-  const dir = path.join(ROOT, 'clients', id)
-  fs.mkdirSync(dir, { recursive: true })
+/** Background jobs that are not builds (installing the build tools). */
+const jobs = new Map()
 
-  const write = (name, dataUrl) => {
-    if (!dataUrl) return null
-    const base64 = String(dataUrl).split(',').pop()
-    const file = path.join(dir, name)
-    fs.writeFileSync(file, Buffer.from(base64, 'base64'))
-    return path.relative(ROOT, file).split(path.sep).join('/')
+function state() {
+  const settings = store.readSettings()
+  const schools = store.listSchools()
+  return {
+    key: keys.keyState(),
+    keysBackedUpAt: settings.keysBackedUpAt ?? null,
+    schools,
+    licensedAny: schools.some((s) => store.licenceHistory(s.id).length > 0),
+    builtAny: schools.some((s) => s.lastVersion),
+    tools: store.buildToolsReady(),
+    github: { repo: settings.githubRepo ?? '', branch: settings.githubBranch ?? 'main', hasToken: Boolean(settings.githubToken), okAt: settings.githubOkAt ?? null },
+    output: store.outputRoot(),
+    modules: MODULE_NAMES,
   }
+}
 
-  const logo = write(`logo${path.extname(form.logoName || '.png') || '.png'}`, form.logo)
-  const data = {}
-  for (const kind of ['classes', 'subjects', 'students', 'staff']) {
-    const rel = write(`${kind}.csv`, form.files?.[kind])
-    if (rel) data[kind] = rel
+function schoolDetail(id) {
+  const brand = store.readSchool(id)
+  const files = {}
+  for (const k of ['classes', 'subjects', 'students', 'staff']) {
+    const rel = brand.data?.[k]
+    if (rel && fs.existsSync(path.resolve(ROOT, rel))) {
+      const text = fs.readFileSync(path.resolve(ROOT, rel), 'utf8')
+      files[k] = { rows: Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1) }
+    }
   }
-  if (form.owner?.name || form.owner?.pin) data.owner = form.owner
-  if (form.terms?.length) data.terms = form.terms
-
-  const brand = {
-    id,
-    appName: form.appName,
-    appNameAr: form.appNameAr || null,
-    color: form.color,
-    logo,
-    school: form.school ?? {},
-    modules: form.modules ?? {},
-    notes: form.notes || null,
+  let logo = null
+  if (brand.logo && fs.existsSync(path.resolve(ROOT, brand.logo))) {
+    const ext = path.extname(brand.logo).slice(1).toLowerCase() || 'png'
+    logo = `data:image/${ext === 'jpg' ? 'jpeg' : ext};base64,${fs.readFileSync(path.resolve(ROOT, brand.logo)).toString('base64')}`
   }
-  if (Object.keys(data).length) brand.data = data
-  // Locked unless asked otherwise. Computer codes already known go into the
-  // build, so those computers open it with no activation step at all.
-  if (form.license === false) brand.license = false
-  else if (form.machines?.length) brand.license = { machines: form.machines }
+  return { brand, files, logo, builds: store.readBuilds(id), licences: store.licenceHistory(id), output: store.schoolOutput(brand) }
+}
 
-  const brandFile = path.join(ROOT, 'brands', `${id}.json`)
-  fs.mkdirSync(path.dirname(brandFile), { recursive: true })
-  fs.writeFileSync(brandFile, JSON.stringify(brand, null, 2) + '\n')
-  return { brandFile: path.relative(ROOT, brandFile).split(path.sep).join('/'), id }
+/** Only folders the factory itself made may be opened from the page. */
+function openable(p) {
+  const full = path.resolve(String(p ?? ''))
+  return [store.outputRoot(), path.join(ROOT, 'release'), keys.KEYS_DIR].some((root) => full === root || full.startsWith(root + path.sep))
+}
+
+const routes = {
+  'GET /api/state': () => state(),
+  'GET /api/school': (_, q) => schoolDetail(q.get('id')),
+  'POST /api/school': (b) => schoolDetail(store.saveSchool(b).id),
+
+  'POST /api/build': (b) => {
+    // Builds sign things (the update file, an advance licence), so the key
+    // must be open before one starts rather than fail at the end.
+    if (keys.keyState().protected && !keys.keyState().unlocked) throw new Error('Enter your signing key\'s password first (Licences page).')
+    if (b.where === 'cloud') return builds.startCloudBuild({ schoolId: b.id, notes: b.notes })
+    return builds.startLocalBuild({ schoolId: b.id, target: b.target, notes: b.notes, passphrase: keyPassphrase })
+  },
+  'GET /api/build/log': (_, q) => {
+    const job = jobs.get(q.get('id'))
+    if (job) return { lines: job.lines.slice(Number(q.get('from')) || 0), next: job.lines.length, done: job.done, ok: job.ok }
+    return builds.readLog(q.get('id'), Number(q.get('from')) || 0)
+  },
+  'POST /api/datafile': (b) => {
+    const r = builds.makeDataFile(b.id)
+    reveal(path.dirname(r.file))
+    return r
+  },
+
+  // Licences
+  'POST /api/license/identify': (b) => {
+    const a = parseActivation(b.text)
+    if (!a.ok) {
+      const list = parseComputerList(b.text)
+      if (list.codes.length && !list.bad.length) return { kind: 'codes', codes: list.codes }
+      throw new Error(a.reason === 'damaged'
+        ? 'That activation code is incomplete or was changed. Ask the school to save the activation file instead.'
+        : 'Paste the activation code from the school\'s screen, or open their activation file.')
+    }
+    const school = store.listSchools().find((s) => s.id === a.brand)
+    if (!school) throw new Error(`That code is from "${a.app || a.brand}", which is not a school in this factory.`)
+    if (!school.locked) throw new Error(`${school.appName} was built unlocked, so it needs no activation.`)
+    return { kind: 'activation', school: { id: school.id, appName: school.appName }, code: a.code }
+  },
+  'POST /api/license': (b) => {
+    const school = store.readSchool(b.id)
+    if (school.license === false) throw new Error(`${school.appName} was built unlocked, so it needs no activation.`)
+    const { activations, codes, bad } = parseComputerList(b.text)
+    if (bad.length) throw new Error(`"${bad[0].slice(0, 40)}" is not an activation code or a computer code.`)
+    const { text, payload } = keys.makeLicense({
+      brand: school.id, school: school.school?.name || school.appName, appName: school.appName,
+      activations, codes, expires: b.expires || null,
+    })
+    const computers = [...(payload.devices ?? []).map((d) => d.k), ...(payload.machines ?? [])]
+    const folder = path.join(store.schoolOutput(school), 'licences')
+    fs.mkdirSync(folder, { recursive: true })
+    const fileName = `${store.safeName(school.appName)} - ${computers[0]}${LICENSE_EXT}`
+    fs.writeFileSync(path.join(folder, fileName), text + '\n')
+    store.recordLicence(school.id, {
+      issuedAt: new Date().toISOString(), computers, strong: Boolean(payload.devices?.length),
+      expires: payload.expires ?? null, note: String(b.note ?? '').slice(0, 200),
+    }, text)
+    return { text, file: path.join(folder, fileName), fileName, folder, computers, expires: payload.expires ?? null }
+  },
+
+  // The signing key
+  'POST /api/key/create': (b) => {
+    if (b.password && String(b.password).length < 6) throw new Error('Choose a password of at least 6 characters.')
+    keys.ensureKeys(b.password || undefined)
+    if (b.password) keyPassphrase = b.password
+    return keys.keyState()
+  },
+  'POST /api/key/unlock': (b) => { const s = keys.unlock(b.password); keyPassphrase = b.password; return s },
+  'POST /api/key/protect': (b) => { const s = keys.protectKey(b.password); keyPassphrase = b.password; return s },
+  'POST /api/key/backup': () => {
+    const folder = keys.backupKeys(path.join(store.outputRoot(), 'Key backups'))
+    store.writeSettings({ keysBackedUpAt: new Date().toISOString() })
+    reveal(folder)
+    return { folder }
+  },
+
+  // GitHub
+  'POST /api/github': async (b) => {
+    const patch = { githubRepo: String(b.repo ?? '').trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, ''), githubBranch: String(b.branch ?? 'main').trim() || 'main' }
+    if (b.token) patch.githubToken = protectSecret(String(b.token).trim())
+    store.writeSettings({ ...patch, githubOkAt: null })
+    return state().github
+  },
+  'POST /api/github/test': async () => {
+    const r = await github.checkRepo(builds.githubTarget())
+    store.writeSettings({ githubOkAt: new Date().toISOString() })
+    return r
+  },
+
+  // Build tools for building on this computer
+  'POST /api/tools/install': () => {
+    const id = `tools-${Date.now()}`
+    const job = { lines: [], done: false, ok: false }
+    jobs.set(id, job)
+    const log = (t) => { for (const l of String(t).split(/\r?\n/)) if (l.trim()) job.lines.push(l) }
+    builds.installBuildTools(log).then((ok) => { job.done = true; job.ok = ok; log(ok ? 'Build tools ready.' : 'The build tools could not be installed. Check the internet and try again.') })
+    return { id }
+  },
+
+  'POST /api/open': (b) => {
+    if (!openable(b.path)) throw new Error('That folder is not one the factory made.')
+    reveal(path.resolve(b.path), true)
+    return { ok: true }
+  },
 }
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`)
+  // Only this computer's own browser: refuse pages from elsewhere that try to
+  // drive the factory through the visitor's browser.
+  const origin = req.headers.origin
+  if (origin && !/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return send(res, 403, { error: 'Not allowed' })
 
-  if (req.method === 'GET' && url.pathname === '/') {
-    return send(res, 200, fs.readFileSync(path.join(HERE, 'page.html'), 'utf8'), 'text/html')
-  }
-  if (req.method === 'GET' && url.pathname === '/playbook') {
-    return send(res, 200, fs.readFileSync(path.join(ROOT, 'PLAYBOOK.html'), 'utf8'), 'text/html')
-  }
+  if (req.method === 'GET' && url.pathname === '/') return send(res, 200, fs.readFileSync(path.join(HERE, 'page.html'), 'utf8'), 'text/html')
+  if (req.method === 'GET' && url.pathname === '/playbook') return send(res, 200, fs.readFileSync(path.join(ROOT, 'PLAYBOOK.html'), 'utf8'), 'text/html')
   if (req.method === 'GET' && url.pathname === '/palette.mjs') {
     return send(res, 200, fs.readFileSync(path.join(ROOT, 'shared', 'palette.mjs'), 'utf8'), 'text/javascript')
   }
-  if (req.method === 'GET' && url.pathname === '/api/modules') {
-    return send(res, 200, { modules: MODULE_NAMES })
+
+  const route = routes[`${req.method} ${url.pathname}`]
+  if (!route) return send(res, 404, { error: 'Not found' })
+  try {
+    const body = req.method === 'POST' ? await readBody(req) : {}
+    send(res, 200, (await route(body, url.searchParams)) ?? {})
+  } catch (e) {
+    send(res, 400, { error: e.message })
   }
-  if (req.method === 'GET' && url.pathname === '/api/brands') {
-    const dir = path.join(ROOT, 'brands')
-    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')) : []
-    return send(res, 200, {
-      brands: files.map((f) => {
-        try {
-          const b = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))
-          return { file: f, id: b.id, appName: b.appName, color: b.color, locked: isLocked(b) }
-        } catch { return null }
-      }).filter(Boolean),
-    })
-  }
-  if (req.method === 'GET' && url.pathname === '/api/brand') {
-    const file = path.join(ROOT, 'brands', path.basename(url.searchParams.get('file') || ''))
-    if (!fs.existsSync(file)) return send(res, 404, { error: 'No such brand file' })
-    return send(res, 200, JSON.parse(fs.readFileSync(file, 'utf8')))
-  }
-
-  if (req.method === 'GET' && url.pathname === '/api/license/key') {
-    const made = ensureKeys()
-    return send(res, 200, { fingerprint: keyFingerprint(), folder: KEYS_DIR, made })
-  }
-
-  // An activation key for one computer, for a school already built. Saved
-  // beside that school's other files as well as returned, so there is always
-  // a record of which computers each school has.
-  if (req.method === 'POST' && url.pathname === '/api/license') {
-    let body
-    try { body = await readBody(req) } catch (e) { return send(res, 400, { error: e.message }) }
-    const file = path.join(ROOT, 'brands', path.basename(String(body.brand || '')))
-    if (!body.brand || !fs.existsSync(file)) return send(res, 400, { error: 'Choose which school this computer belongs to.' })
-    const brand = JSON.parse(fs.readFileSync(file, 'utf8'))
-    if (!isLocked(brand)) return send(res, 400, { error: `${brand.appName} was built unlocked, so it needs no activation.` })
-    const { codes, bad } = parseMachineCodes(body.machines)
-    if (bad.length) return send(res, 400, { error: `"${bad[0]}" is not a computer code. It looks like K7QF-3M9D-XW2P-A4TE.` })
-    try {
-      const { text, payload } = makeLicense({
-        brand: brand.id,
-        school: brand.school?.name || brand.appName,
-        machines: codes,
-      })
-      const dir = path.join(ROOT, 'clients', slug(brand.id), 'licences')
-      fs.mkdirSync(dir, { recursive: true })
-      const name = `${payload.machines.join('+')}.licence`
-      fs.writeFileSync(path.join(dir, name), text + '\n')
-      return send(res, 200, { text, payload, fileName: `${brand.appName} - ${payload.machines[0]}.licence` })
-    } catch (e) {
-      return send(res, 400, { error: e.message })
-    }
-  }
-
-  if (req.method === 'POST' && url.pathname === '/api/build') {
-    let form
-    try { form = await readBody(req) } catch (e) { return send(res, 400, { error: e.message }) }
-    if (!form.appName || !form.color) return send(res, 400, { error: 'A name and a colour are needed' })
-    const { codes, bad } = parseMachineCodes(form.machines)
-    if (bad.length) return send(res, 400, { error: `"${bad[0]}" is not a computer code. It looks like K7QF-3M9D-XW2P-A4TE.` })
-    form.machines = codes
-
-    let staged
-    try { staged = stage(form) } catch (e) { return send(res, 500, { error: e.message }) }
-
-    // The build's own output is streamed straight to the page as it happens,
-    // because a package takes minutes and silence looks like a hang.
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' })
-    res.write(`Making ${form.appName}\nBrand file: ${staged.brandFile}\n\n`)
-
-    const args = ['scripts/build-school.mjs', staged.brandFile]
-    if (form.target && form.target !== 'none') args.push(`--${form.target}`)
-    const child = spawn(process.execPath, args, { cwd: ROOT, env: { ...process.env, FORCE_COLOR: '0' } })
-    child.stdout.on('data', (d) => res.write(d))
-    child.stderr.on('data', (d) => res.write(d))
-    child.on('close', (code) => {
-      if (code === 0 && form.target && form.target !== 'none') reveal(path.join(ROOT, 'release'))
-      res.write(code === 0 ? `\n__DONE__ ${path.join(ROOT, 'release')}\n` : `\n__FAILED__ ${code}\n`)
-      res.end()
-    })
-    child.on('error', (e) => { res.write(`\n__FAILED__ ${e.message}\n`); res.end() })
-    return
-  }
-
-  send(res, 404, { error: 'Not found' })
 })
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  The workshop is open at  http://localhost:${PORT}\n`)
+  console.log(`\n  The School Factory is open at  http://localhost:${PORT}\n`)
   console.log('  Open that address in your browser. Close this window when you are done.\n')
   reveal(`http://localhost:${PORT}`)
+  builds.resumeCloudBuilds(store.listSchools().map((s) => s.id))
 })
 
 server.on('error', (e) => {
-  // Most often: the workshop is already open in another window.
   console.error(e.code === 'EADDRINUSE'
-    ? `\n  The workshop is already running. Open http://localhost:${PORT} in your browser.\n`
-    : `\n  The workshop could not start: ${e.message}\n`)
+    ? `\n  The factory is already running. Open http://localhost:${PORT} in your browser.\n`
+    : `\n  The factory could not start: ${e.message}\n`)
   reveal(`http://localhost:${PORT}`)
   process.exitCode = 1
 })

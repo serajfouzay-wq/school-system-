@@ -90,7 +90,14 @@ if (!preseeded) console.log('  none given — the client will use the setup wiza
 // Computers already known get their licence inside the package, so they open
 // it straight away. Any other computer shows its code and waits for one.
 let licensed = false
-if (isLocked(brand) && brand.license?.machines?.length) {
+if (isLocked(brand) && process.env.SCHOOL_BUNDLED_LICENSE) {
+  // A build on GitHub: the factory made the licence (it has the private key)
+  // and committed it with the school.
+  fs.mkdirSync(preseedDir, { recursive: true })
+  fs.copyFileSync(process.env.SCHOOL_BUNDLED_LICENSE, path.join(preseedDir, 'license.key'))
+  licensed = true
+  console.log('  licensed in advance (licence made by the factory)')
+} else if (isLocked(brand) && brand.license?.machines?.length) {
   try {
     // Activation codes (the strong lock) and short codes can be mixed.
     const { activations, codes, bad } = parseComputerList(brand.license.machines.join('\n'))
