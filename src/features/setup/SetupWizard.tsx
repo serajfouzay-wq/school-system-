@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { GraduationCap, Image as ImageIcon, Plus, Trash2, Sparkles, Check } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { GraduationCap, Image as ImageIcon, Plus, Trash2, Sparkles, Check, FileInput, Usb } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { brand } from '@/lib/brand'
@@ -10,6 +10,7 @@ import { TextInput, Field, Select } from '@/components/ui/Field'
 import { Wizard } from '@/components/ui/Wizard'
 import type { WizardStep } from '@/components/ui/Wizard'
 import { usePhoto } from '@/components/ui/Avatar'
+import type { DataPackInfo, DataPackResult } from '@shared/types'
 
 interface NamedItem { name: string; name_ar: string }
 
@@ -139,6 +140,7 @@ export function SetupWizard({ onDone }: { onDone: () => void }) {
             <ChoiceCard selected={lang === 'en'} onClick={() => void setLanguage('en')} title="English" subtitle="English interface" />
             <ChoiceCard selected={lang === 'ar'} onClick={() => void setLanguage('ar')} title="العربية" subtitle="واجهة عربية من اليمين إلى اليسار" />
           </div>
+          <DataFileCard onLoaded={onDone} />
           <Card className="border-dashed">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0">
@@ -426,5 +428,59 @@ function NameListEditor({
         </ul>
       )}
     </div>
+  )
+}
+
+/**
+ * The school's data file from the factory: found on the USB stick by itself,
+ * or opened by hand. Loading it completes the setup, so the wizard ends here.
+ */
+function DataFileCard({ onLoaded }: { onLoaded: () => void }) {
+  const { t } = useTranslation()
+  const reloadSchool = useApp((s) => s.reloadSchool)
+  const toast = useApp((s) => s.toast)
+  const [found, setFound] = useState<DataPackInfo | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    const look = () => api.datapack.find().then((f) => { if (alive) setFound(f) }).catch(() => {})
+    look()
+    const timer = setInterval(look, 3000)
+    return () => { alive = false; clearInterval(timer) }
+  }, [])
+
+  const load = async (work: () => Promise<DataPackResult | null>) => {
+    setBusy(true)
+    try {
+      const r = await work()
+      if (!r) return
+      await reloadSchool()
+      toast(t('setup.dataFileLoaded', { students: r.students, staff: r.staff, classes: r.classes }), 'success')
+      onLoaded()
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className={found ? 'border-emerald-400' : ''}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 font-bold">
+            {found ? <Usb size={18} className="text-emerald-600" /> : <FileInput size={18} className="text-brand-600" />}
+            {t('setup.dataFile')}
+          </p>
+          <p className="text-sm text-ink-500 dark:text-ink-300">
+            {found ? t('setup.dataFileFound', { school: found.school, students: found.students, staff: found.staff, classes: found.classes }) : t('setup.dataFileHelp')}
+          </p>
+        </div>
+        {found
+          ? <Button variant="success" loading={busy} onClick={() => void load(() => api.datapack.open(found.file))}>{t('setup.dataFileOpenFound')}</Button>
+          : <Button variant="primary" loading={busy} onClick={() => void load(() => api.datapack.choose())}>{t('setup.dataFile')}</Button>}
+      </div>
+    </Card>
   )
 }

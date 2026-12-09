@@ -6,7 +6,7 @@ import type {
   TeacherAssignment, AttendanceStatus, StaffAttendanceStatus,
   Exam, ExamQuestion, ExamAttempt, AttemptDetail, ServerStatus,
   Recipient, PreparedMessage, MessagePurpose,
-  Book, Loan, LibrarySummary, Route, Rider, TransportSummary, LicenseStatus, FoundLicense,
+  Book, Loan, LibrarySummary, Route, Rider, TransportSummary, LicenseStatus, FoundLicense, DataPackInfo, DataPackResult,
 } from '@shared/types'
 
 declare global {
@@ -309,6 +309,13 @@ export const api = {
       call<string | null>('export.csv', { suggestedName, columns, rows }),
     print: (html: string) => call<{ success: boolean; reason?: string }>('print.html', { html }),
     pdf: (html: string, suggestedName: string) => call<string | null>('print.pdf', { html, suggestedName }),
+  },
+
+  datapack: {
+    find: () => call<DataPackInfo | null>('datapack.find'),
+    /** Null when the school closed the file picker. */
+    choose: () => call<DataPackResult | null>('datapack.choose'),
+    open: (file: string) => call<DataPackResult>('datapack.import', { file }),
   },
 
   license: {

@@ -26,6 +26,7 @@ import { can } from '../shared/permissions'
 import { actionIsOff } from '../shared/modules.mjs'
 import brand from './brand'
 import * as license from './license'
+import * as datapack from './datapack'
 import type { Capability } from '../shared/permissions'
 
 /** The signed-in user, tracked in the main process so services can stamp
@@ -82,6 +83,11 @@ const REQUIRED: Record<string, Capability | 'public'> = {
   'auth.resetPin': 'public',
   'app.version': 'public',
   'app.dataFolder': 'public',
+  // Each refuses to run once anyone has an account: a data file only ever
+  // fills a new installation.
+  'datapack.find': 'public',
+  'datapack.choose': 'public',
+  'datapack.import': 'public',
   'license.status': 'public',
   'license.activate': 'public',
   'license.activateFromFile': 'public',
@@ -616,6 +622,22 @@ const handlers: Record<string, Handler> = {
     return license.saveActivation(res.filePath)
   },
   'license.findOnDrives': () => license.findLicenceOnDrives(),
+  'datapack.find': () => datapack.findPackOnDrives(),
+  'datapack.choose': async () => {
+    const win = BrowserWindow.getFocusedWindow()
+    const opts: Electron.OpenDialogOptions = {
+      title: 'Open the school data file',
+      properties: ['openFile'],
+      filters: [{ name: 'School data', extensions: ['schooldata'] }, { name: 'All files', extensions: ['*'] }],
+    }
+    const res = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
+    if (res.canceled || !res.filePaths[0]) return null
+    return datapack.importPack(res.filePaths[0])
+  },
+  'datapack.import': ({ file }) => {
+    if (typeof file !== 'string' || !file.toLowerCase().endsWith('.schooldata')) throw new Error('That is not a school data file.')
+    return datapack.importPack(file)
+  },
   'license.activateFound': ({ file }) => {
     // Only a licence file is read, and it is checked in full before anything
     // is saved, so a path from the screen can do no more than a file picker.

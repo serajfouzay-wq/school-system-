@@ -2,9 +2,9 @@ import { app } from 'electron'
 import { execFileSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import brand from './brand'
+import { findOnDrives } from './drives'
 import {
   ACTIVATION_EXT, LICENSE_EXT, encodeActivation, extractLicense, formatMachineCode, matchDevice,
   normaliseReading, parseLicense,
@@ -285,61 +285,15 @@ export function activationFileName(): string {
   return `${safe} - ${getMachineCode() ?? 'computer'}${ACTIVATION_EXT}`
 }
 
-/** Removable drives and mounted sticks: where a licence file from the workshop turns up. */
-function driveRoots(): string[] {
-  if (process.platform === 'win32') {
-    const roots: string[] = []
-    for (let c = 68; c <= 90; c++) {           // D: to Z:; C: is the system disk
-      const root = `${String.fromCharCode(c)}:\\`
-      try { if (fs.existsSync(root)) roots.push(root) } catch { /* empty card reader */ }
-    }
-    return roots
-  }
-  const roots: string[] = []
-  for (const base of ['/media', '/run/media', '/Volumes']) {
-    try {
-      for (const a of fs.readdirSync(base)) {
-        const p = path.join(base, a)
-        roots.push(p)
-        try { for (const b of fs.readdirSync(p)) roots.push(path.join(p, b)) } catch { /* not a folder */ }
-      }
-    } catch { /* not on this system */ }
-  }
-  return roots
-}
-
-/** Licence files near the top of a drive: the root and two folders down, a bounded look. */
-function licenceFilesIn(root: string): string[] {
-  const found: string[] = []
-  const walk = (dir: string, depth: number) => {
-    let entries: fs.Dirent[]
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch { return }
-    for (const e of entries.slice(0, 400)) {
-      const p = path.join(dir, e.name)
-      if (e.isFile() && e.name.toLowerCase().endsWith(LICENSE_EXT)) found.push(p)
-      else if (e.isDirectory() && depth < 2 && !e.name.startsWith('.') && !/^(\$|System Volume Information|Windows|Program Files)/i.test(e.name)) walk(p, depth + 1)
-      if (found.length > 50) return
-    }
-  }
-  walk(root, 0)
-  return found
-}
-
 /**
  * Looks on every USB stick for a licence that opens this copy on this
  * computer. Only one that would work is offered, so the school never presses
  * a button that then fails.
  */
 export function findLicenceOnDrives(): FoundLicense | null {
-  const extra = [path.join(os.homedir(), 'Desktop'), path.join(os.homedir(), 'Downloads')]
-  for (const root of [...driveRoots(), ...extra]) {
-    for (const file of licenceFilesIn(root)) {
-      try {
-        if (fs.statSync(file).size > 64 * 1024) continue
-        const result = check(fs.readFileSync(file, 'utf8'))
-        if (result.licensed) return { file, school: result.school }
-      } catch { /* unreadable: skip */ }
-    }
-  }
-  return null
+  return findOnDrives(LICENSE_EXT, (file) => {
+    if (fs.statSync(file).size > 64 * 1024) return null
+    const result = check(fs.readFileSync(file, 'utf8'))
+    return result.licensed ? { file, school: result.school } : null
+  })
 }

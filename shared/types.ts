@@ -544,3 +544,20 @@ export interface FoundLicense {
   file: string
   school: string | null
 }
+
+/* ---------- School data file ---------- */
+
+/** What a school data file holds, shown before it is opened. */
+export interface DataPackInfo {
+  file: string
+  school: string
+  made: string
+  students: number
+  staff: number
+  classes: number
+}
+
+export interface DataPackResult extends DataPackInfo {
+  sections: number
+  subjects: number
+}

@@ -191,7 +191,12 @@
     "gradeGpa": "GPA (4.0)",
     "brandColor": "Main colour",
     "brandColorHelp": "Used for buttons, the menu and printed documents. Leave it as it is unless the school has its own colour.",
-    "brandColorReset": "Back to the original colour"
+    "brandColorReset": "Back to the original colour",
+    "dataFile": "Open the school's data file",
+    "dataFileHelp": "If the person who installed the program gave you a data file (.schooldata), it fills in the school, classes, students and staff in one go.",
+    "dataFileFound": "The school's data file is on the USB stick: {{school}} — {{students}} students, {{staff}} staff, {{classes}} classes.",
+    "dataFileOpenFound": "Open it",
+    "dataFileLoaded": "Loaded {{students}} students, {{staff}} staff and {{classes}} classes. Sign in with the owner account."
   },
   "dashboard": {
     "title": "Home",
